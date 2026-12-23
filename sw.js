@@ -1,5 +1,5 @@
 /* SeoulTap service worker — offline-first cache for the static app */
-const CACHE = 'seoultap-v1';
+const CACHE = 'seoultap-v2';
 const ASSETS = [
   './',
   './index.html',

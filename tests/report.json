@@ -1,8 +1,8 @@
 {
   "date": "2026-12-24",
   "site": "https://koreansumilim.github.io/seoul-transit-card-calc/",
-  "passed": 94,
-  "total": 94,
+  "passed": 115,
+  "total": 115,
   "failed": [],
   "results": [
     {
@@ -96,10 +96,22 @@
       "detail": "['https://ko-fi.com/s/a59f1932cc', 'https://ko-fi.com/s/63d9e06591', 'https://ko-fi.com/s/ff4e318e78']"
     },
     {
+      "id": "guides.kofi",
+      "name": "Ko-fi 커피 한 줄: guides 카드 아래 · seoullocallab · noopener noreferrer · _blank",
+      "ok": true,
+      "detail": "{'href': 'https://ko-fi.com/seoullocallab', 'target': '_blank', 'rel': 'noopener noreferrer', 'text': 'Buy us a coffee ☕'} after=True"
+    },
+    {
       "id": "static.no_coupang",
       "name": "쿠팡·해외 제휴 링크 없음",
       "ok": true,
       "detail": ""
+    },
+    {
+      "id": "config.v2",
+      "name": "config.js 단일 소스: 통화3(기준일 2026-12-24)·비상3·Ko-fi·목적지3·커스텀",
+      "ok": true,
+      "detail": "{'cur': [['USD', 1337.6, 2], ['EUR', 1431.37, 2], ['JPY', 8.2762, 0]], 'verified': '2026-12-24', 'em': [['1330', 'tel:1330'], ['112', 'tel:112'], ['119', 'tel:119']], 'kofi': 'https://ko-fi.com/seoullocallab', 'slots': ['Hotel', 'Spot 1', 'Spot 2'], 'custom': True, 'vdate': '2026-12-24'}"
     },
     {
       "id": "static.sources",
@@ -139,15 +151,45 @@
     },
     {
       "id": "calc.default.usd",
-      "name": "기본 USD 참고 ≈ $11.45",
+      "name": "기본 USD 참고 ≈ $11.46 (₩1,337.6/USD)",
       "ok": true,
-      "detail": "≈ $11.45"
+      "detail": "≈ $11.46 ≈ $25.42 ≈ $13.95 $1 ≈ ₩1,337.6"
     },
     {
       "id": "calc.default.combo",
       "name": "기본 최적 조합 = 5-day pass ×1",
       "ok": true,
       "detail": "5-day pass ×1"
+    },
+    {
+      "id": "currency.chips",
+      "name": "결과 카드 USD·EUR·JPY 전환 칩 3개 (기본 USD 활성)",
+      "ok": true,
+      "detail": "['USD', 'EUR', 'JPY']"
+    },
+    {
+      "id": "currency.eur",
+      "name": "EUR 전환: 절약 €10.71 · T-money €23.75 · Climate €13.04 · €1 ≈ ₩1,431.37",
+      "ok": true,
+      "detail": "≈ €10.71 ≈ €23.75 ≈ €13.04 €1 ≈ ₩1,431.37"
+    },
+    {
+      "id": "currency.jpy",
+      "name": "JPY 전환: 절약 ¥1,853 (0자리) · T-money ¥4,108 · Climate ¥2,255 · ¥1 ≈ ₩8.2762",
+      "ok": true,
+      "detail": "≈ ¥1,853 ≈ ¥4,108 ≈ ¥2,255 ¥1 ≈ ₩8.2762"
+    },
+    {
+      "id": "currency.stored",
+      "name": "통화 선택 localStorage 저장 (JPY)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "currency.back_usd",
+      "name": "USD로 복귀 → ≈ $11.46 · $1 ≈ ₩1,337.6",
+      "ok": true,
+      "detail": "≈ $11.46 $1 ≈ ₩1,337.6"
     },
     {
       "id": "calc.default.breakdown",
@@ -169,9 +211,9 @@
     },
     {
       "id": "calc.fc_off.usd",
-      "name": "USD 참고 ≈ $11.95",
+      "name": "USD 참고 ≈ $11.96",
       "ok": true,
-      "detail": "≈ $11.95"
+      "detail": "≈ $11.96"
     },
     {
       "id": "calc.has_tmoney",
@@ -345,7 +387,7 @@
       "id": "share.copy",
       "name": "Copy result link → URL 갱신 + 토스트",
       "ok": true,
-      "detail": "Link copied ✓ | http://127.0.0.1:59765/?d=5&r=4&f=1550&tm=0&fc=1"
+      "detail": "Link copied ✓ | http://127.0.0.1:42333/?d=5&r=4&f=1550&tm=0&fc=1"
     },
     {
       "id": "calc.clamp",
@@ -358,6 +400,12 @@
       "name": "Show This 탭 전환: 계산 패널 숨김 · 문구 패널 표시",
       "ok": true,
       "detail": ""
+    },
+    {
+      "id": "show.emergency",
+      "name": "긴급 전화 원터치 3종 (tel:1330 · tel:112 · tel:119) · Show This 상단 · ≥44px",
+      "ok": true,
+      "detail": "[{'href': 'tel:1330', 'text': '☎️ 1330 Korea Travel Hotline 24h · English 📞', 'h': 73.0625}, {'href': 'tel:112', 'text': '🚓 112 Police Emergency crime 📞', 'h': 73.0625}, {'href': 'tel:119', 'text': '🚑 119 Fire / Ambulance Medical emergency 📞', 'h': 73.0625}] before=True"
     },
     {
       "id": "show.categories",
@@ -432,22 +480,40 @@
       "detail": ""
     },
     {
-      "id": "show.dest_save",
-      "name": "택시 목적지 한글 주소 입력 → localStorage 저장 표시",
+      "id": "dest.slots",
+      "name": "택시 목적지 슬롯 3개 (Hotel · Spot 1 · Spot 2)",
       "ok": true,
-      "detail": "✓ Saved on this device | 서울시 중구 명동길 14"
+      "detail": "['Hotel', 'Spot 1', 'Spot 2'] inputs=3"
     },
     {
-      "id": "show.dest_overlay",
-      "name": "목적지 카드 → 여기로 가 주세요 + 입력 주소 표시",
+      "id": "dest.save",
+      "name": "라벨·한글 주소 입력 → localStorage 3슬롯 저장 + Saved 배지",
       "ok": true,
-      "detail": "여기로 가 주세요 | 서울시 중구 명동길 14"
+      "detail": "[{'label': 'Hotel', 'address': '서울시 중구 명동길 14'}, {'label': 'Cafe', 'address': '서울시 마포구 연남로 1'}, {'label': 'Spot 2', 'address': '서울시 강남구 테헤란로 152'}]"
     },
     {
-      "id": "show.dest_persist",
-      "name": "새로고침 후 목적지 유지",
+      "id": "dest.show_overlay",
+      "name": "슬롯 탭 → 전체 화면 즉시 표시: 라벨 Cafe · 여기로 가 주세요 · 주소 큰 글씨",
       "ok": true,
-      "detail": "서울시 중구 명동길 14"
+      "detail": "sub=Cafe addr=서울시 마포구 연남로 1 ko=96 addr=38.4"
+    },
+    {
+      "id": "dest.card_first",
+      "name": "여기로 가 주세요 카드 → 첫 번째 입력 슬롯(Hotel) 표시",
+      "ok": true,
+      "detail": "Hotel 서울시 중구 명동길 14"
+    },
+    {
+      "id": "dest.clear",
+      "name": "슬롯 삭제(Clear) → 주소 비움 · 라벨 기본값 복귀 · Not saved",
+      "ok": true,
+      "detail": "{'label': 'Spot 2', 'address': ''} Not saved yet"
+    },
+    {
+      "id": "dest.persist",
+      "name": "새로고침 후 슬롯 3개 유지 (Hotel·Cafe / Spot 2 비움)",
+      "ok": true,
+      "detail": "서울시 중구 명동길 14 / 서울시 마포구 연남로 1"
     },
     {
       "id": "show.allergy_persist",
@@ -456,10 +522,46 @@
       "detail": "유제품 빼주세요"
     },
     {
-      "id": "show.dest_empty",
-      "name": "주소 비움 → 오버레이에 주소 숨김 + 안내 문구",
+      "id": "dest.empty",
+      "name": "주소 모두 비움 → 오버레이에 주소 숨김 + 안내 문구",
       "ok": true,
       "detail": "Add your Korean address above to show it to the driver."
+    },
+    {
+      "id": "custom.empty",
+      "name": "Custom big-text 카드: 빈 입력 → Show 비활성 · 번역 링크 aria-disabled · 새 탭",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "custom.translate_links",
+      "name": "텍스트 입력 → Google Translate / Papago 링크 (URL 인코딩, localStorage 저장)",
+      "ok": true,
+      "detail": "https://translate.google.com/?sl=en&tl=ko&text=%ED%99%94%EC%9E%A5%EC%8B%A4%EC%9D%B4%20%EC%96%B4%EB%94%94%EC%98%88%EC%9A%94%3F | https://papago.naver.com/?sk=en&tk=ko&st=%ED%99%94%EC%9E%A5%EC%8B%A4%EC%9D%B4%20%EC%96%B4%EB%94%94%EC%98%88%EC%9A%94%3F"
+    },
+    {
+      "id": "custom.overlay",
+      "name": "Show big text → 전체 화면 큰 글씨 카드 (로마자·영문 숨김, 커스텀 클래스)",
+      "ok": true,
+      "detail": "ko=화장실이 어디예요? fs=76.8 romvis=False envis=False"
+    },
+    {
+      "id": "custom.english_links",
+      "name": "영문 입력 → Google/Papago 링크 갱신",
+      "ok": true,
+      "detail": "https://translate.google.com/?sl=en&tl=ko&text=Where%20is%20the%20bathroom%3F"
+    },
+    {
+      "id": "custom.persist",
+      "name": "새로고침 후 커스텀 텍스트·번역 링크 유지",
+      "ok": true,
+      "detail": "Where is the bathroom?"
+    },
+    {
+      "id": "custom.clear",
+      "name": "텍스트 지움 → Show 버튼 다시 비활성 · 링크 aria-disabled",
+      "ok": true,
+      "detail": ""
     },
     {
       "id": "tabs.keyboard",
@@ -510,6 +612,18 @@
       "detail": "{'sw': 390, 'iw': 390}"
     },
     {
+      "id": "resp.mobile.show.v2",
+      "name": "모바일 Show This: 긴급 3 · 목적지 슬롯 3 · Custom 카드 표시",
+      "ok": true,
+      "detail": "{'em': 3, 'slots': 3, 'custom': True}"
+    },
+    {
+      "id": "resp.mobile.custom_overlay",
+      "name": "모바일 390 커스텀 큰 글씨 오버레이: 가로 넘침 0",
+      "ok": true,
+      "detail": "{'sw': 390, 'iw': 390, 'ko': 342}"
+    },
+    {
       "id": "resp.mobile.overlay",
       "name": "모바일 390 알레르기 오버레이: 가로 넘침 0 · 글자 크기 여유",
       "ok": true,
@@ -534,10 +648,22 @@
       "detail": "3 6 3-day pass ×1"
     },
     {
+      "id": "storage.currency",
+      "name": "새로고침 후 통화 선택(EUR) 유지",
+      "ok": true,
+      "detail": "≈ €12.17 €1 ≈ ₩1,431.37"
+    },
+    {
       "id": "storage.query",
       "name": "URL 쿼리(7일·6회·₩1,500·제외 2회·카드 보유·수수료 OFF) 적용",
       "ok": true,
       "detail": "₩129,500 vs ₩129,500 | ₩89,500 vs ₩89,500"
+    },
+    {
+      "id": "dest.legacy",
+      "name": "구버전 단일 목적지 저장값 → 슬롯 0으로 호환 마이그레이션",
+      "ok": true,
+      "detail": "서울시 중구 명동길 14 | True"
     },
     {
       "id": "pwa.sw_register",
@@ -565,7 +691,7 @@
     },
     {
       "id": "pwa.offline.showthis",
-      "name": "오프라인에서도 Show This 카드 동작",
+      "name": "오프라인에서도 Show This 카드·긴급번호·목적지 슬롯 동작",
       "ok": true,
       "detail": ""
     }

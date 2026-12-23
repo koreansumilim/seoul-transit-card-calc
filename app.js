@@ -27,9 +27,21 @@
     var v = Math.round(Number(n) || 0);
     return '₩' + v.toLocaleString('en-US');
   }
-  function fmtUsd(n) {
-    var v = (Number(n) || 0) / CFG.exchangeRate.krwPerUsd;
-    return '≈ $' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  function currencyList() { return (CFG.currencies && CFG.currencies.list) || []; }
+  function currencyByCode(code) {
+    var list = currencyList();
+    for (var i = 0; i < list.length; i++) { if (list[i].code === code) { return list[i]; } }
+    return list[0] || { code: 'USD', symbol: '$', label: 'USD', name: 'US dollar', krwPer: CFG.exchangeRate.krwPerUsd, decimals: 2 };
+  }
+  function fmtMoney(n, cur) {
+    cur = cur || currencyByCode(state.currency);
+    var v = (Number(n) || 0) / cur.krwPer;
+    return '≈ ' + cur.symbol + v.toLocaleString('en-US', { minimumFractionDigits: cur.decimals, maximumFractionDigits: cur.decimals });
+  }
+  function rateNote(cur) {
+    cur = cur || currencyByCode(state.currency);
+    var r = cur.krwPer.toLocaleString('en-US', { maximumFractionDigits: 4 });
+    return cur.symbol + '1 ≈ ₩' + r;
   }
   function clampInt(v, lo, hi, fallback) {
     var n = parseInt(v, 10);
@@ -134,7 +146,9 @@
     excludedFare: CFG.defaults.excludedFare,
     hasTmoney: CFG.defaults.hasTmoney,
     foreignCard: CFG.defaults.foreignCard,
-    destination: '',
+    currency: (CFG.currencies && CFG.currencies.default) || 'USD',
+    destinations: CFG.showThis.destination.slots.map(function (s) { return { label: s.label, address: '' }; }),
+    customText: '',
     allergies: []
   };
 
@@ -212,6 +226,7 @@
     els.comboChips = $('#combo-chips');
     els.breakeven = $('#breakeven');
     els.resultNote = $('#result-note');
+    els.resultRate = $('#result-rate');
     els.toast = $('#toast');
   }
 
@@ -259,8 +274,36 @@
     return '<li><span>' + esc(label) + '</span><span>' + fmtKrw(amount) + '</span></li>';
   }
 
+  function markCurrencyChips() {
+    var cur = currencyByCode(state.currency);
+    $$('#currency-chips .cur-chip').forEach(function (b) {
+      var on = b.dataset.currency === cur.code;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if (els.resultRate) { els.resultRate.textContent = rateNote(cur); }
+  }
+
+  function renderCurrencyChips() {
+    var host = $('#currency-chips');
+    if (!host) { return; }
+    host.innerHTML = currencyList().map(function (c) {
+      return '<button type="button" class="chip cur-chip" data-currency="' + esc(c.code) + '" aria-pressed="false" title="' + esc(c.name) + ' — ₩' + c.krwPer + ' per 1 ' + esc(c.code) + '">' +
+        esc(c.label) + ' ' + esc(c.symbol) + '</button>';
+    }).join('');
+    $$('.cur-chip', host).forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.currency = b.dataset.currency;
+        saveState();
+        renderResult();
+      });
+    });
+    markCurrencyChips();
+  }
+
   function renderResult() {
     var r = calc(state);
+    var cur = currencyByCode(state.currency);
 
     /* verdict */
     els.verdict.classList.remove('is-climate', 'is-tmoney', 'is-tie');
@@ -270,23 +313,23 @@
     if (r.winner === 'climate') {
       els.verdictBadge.textContent = '🎉 Climate Card wins';
       els.verdictSave.textContent = fmtKrw(r.absSavings);
-      els.verdictUsd.textContent = fmtUsd(r.absSavings);
+      els.verdictUsd.textContent = fmtMoney(r.absSavings, cur);
       els.verdictSub.textContent = 'The Climate Card is cheaper by ' + fmtKrw(r.absSavings) + ' for your ' + r.days + '-day trip.';
     } else if (r.winner === 'tmoney') {
       els.verdictBadge.textContent = '🎫 T-money wins';
       els.verdictSave.textContent = fmtKrw(r.absSavings);
-      els.verdictUsd.textContent = fmtUsd(r.absSavings);
+      els.verdictUsd.textContent = fmtMoney(r.absSavings, cur);
       els.verdictSub.textContent = 'Paying per ride with T-money is cheaper by ' + fmtKrw(r.absSavings) + ' for your ' + r.days + '-day trip.';
     } else {
       els.verdictBadge.textContent = '🤝 It\'s a tie';
       els.verdictSave.textContent = '₩0';
-      els.verdictUsd.textContent = 'Both cost ' + fmtKrw(r.tmoneyTotal);
+      els.verdictUsd.textContent = 'Both cost ' + fmtKrw(r.tmoneyTotal) + ' · ' + fmtMoney(r.tmoneyTotal, cur);
       els.verdictSub.textContent = 'Both options cost the same — pick whichever is easier for you.';
     }
 
     /* T-money card */
     els.tmoneyTotal.textContent = fmtKrw(r.tmoneyTotal);
-    els.tmoneyUsd.textContent = fmtUsd(r.tmoneyTotal);
+    els.tmoneyUsd.textContent = fmtMoney(r.tmoneyTotal, cur);
     var tm = [];
     tm.push(breakdownLi(r.rides + ' rides/day × ' + r.days + ' days × ' + fmtKrw(r.fare), r.coveredFare));
     tm.push(r.tmoneyCard ? breakdownLi('T-money card (₩' + CFG.fares.tmoneyCard.toLocaleString('en-US') + ')', r.tmoneyCard) : breakdownLi('T-money card — already owned', 0));
@@ -297,7 +340,7 @@
 
     /* Climate Card */
     els.climateTotal.textContent = fmtKrw(r.climateTotal);
-    els.climateUsd.textContent = fmtUsd(r.climateTotal);
+    els.climateUsd.textContent = fmtMoney(r.climateTotal, cur);
     var counts = {};
     r.combo.list.forEach(function (p) { counts[p.days] = (counts[p.days] || 0) + 1; });
     var chips = [];
@@ -333,6 +376,7 @@
     els.resultNote.textContent = note;
 
     markChips();
+    markCurrencyChips();
   }
 
   function recalc(save) {
@@ -436,6 +480,44 @@
   }
 
   /* ------------------------------------------------------------------ static UI */
+  function renderEmergency() {
+    var E = CFG.emergency;
+    if (!E) { return; }
+    $('#emergency-kicker').textContent = E.kicker;
+    $('#emergency-title').textContent = E.title;
+    $('#emergency-subtitle').textContent = E.subtitle;
+    $('#emergency-note').textContent = E.note;
+    $('#emergency-grid').innerHTML = E.items.map(function (it) {
+      return '<a class="emergency-btn" href="' + esc(it.tel) + '" aria-label="Call ' + esc(it.number) + ' ' + esc(it.label) + '">' +
+        '<span class="em-icon" aria-hidden="true">' + it.icon + '</span>' +
+        '<span class="em-body"><span class="em-number">' + esc(it.number) + '</span>' +
+        '<span class="em-label">' + esc(it.label) + '</span>' +
+        '<span class="em-sub">' + esc(it.sub) + '</span></span>' +
+        '<span class="em-call" aria-hidden="true">📞</span></a>';
+    }).join('');
+  }
+
+  function renderKoFi() {
+    var K = CFG.koFi;
+    var host = $('#kofi-line');
+    if (!K || !host) { return; }
+    host.innerHTML = '<span class="kofi-text">' + esc(K.text) + '</span>' +
+      '<a class="kofi-btn" href="' + esc(K.url) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(K.cta + ' — ' + K.note) + '">' + esc(K.cta) + '</a>';
+  }
+
+  function renderCustomStatic() {
+    var C = CFG.showThis.custom;
+    if (!C) { return; }
+    $('#custom-kicker').textContent = C.kicker;
+    $('#custom-title').textContent = C.title;
+    $('#custom-sub').textContent = C.subtitle;
+    $('#custom-text').placeholder = C.placeholder;
+    $('#custom-show-btn').textContent = C.showCta;
+    $('#custom-google').textContent = C.google.label;
+    $('#custom-papago').textContent = C.papago.label;
+    $('#custom-translate-hint').textContent = C.translateHint;
+  }
+
   function renderStatic() {
     $('#verified-badge').textContent = CFG.verifiedBadge;
     $('#result-date').textContent = 'Fares & rules checked ' + CFG.verifiedDate;
@@ -444,6 +526,11 @@
     $('#guides-sub').textContent = CFG.guides.subtitle;
     $('#show-intro-text').textContent = CFG.showThis.intro;
     $('#footer-disclaimer').textContent = CFG.disclaimer;
+
+    renderCurrencyChips();
+    renderEmergency();
+    renderKoFi();
+    renderCustomStatic();
 
     /* tips */
     $('#tips-grid').innerHTML = CFG.tips.map(function (t) {
@@ -515,10 +602,8 @@
           inner += '<div class="dest-panel" id="dest-panel">' +
             '<h3>📍 ' + esc(D.label) + '</h3>' +
             '<p class="hint">' + esc(D.hint) + '</p>' +
-            '<div class="dest-row">' +
-            '<input type="text" id="dest-input" lang="ko" autocomplete="off" placeholder="' + esc(D.placeholder) + '" aria-label="' + esc(D.label) + '">' +
-            '<span class="dest-saved off" id="dest-saved">Not saved yet</span>' +
-            '</div></div>' +
+            '<div class="dest-slots" id="dest-slots"></div>' +
+            '</div>' +
             '<button type="button" class="phrase-card special" data-cat="' + esc(cat.id) + '" data-card="' + esc(c.id) + '" data-special="destination">' +
             '<span class="p-ko" lang="ko">' + esc(c.ko) + '</span>' +
             '<span class="p-rom">' + esc(c.rom) + '</span>' +
@@ -546,16 +631,11 @@
         var c = cat ? cat.cards.filter(function (x) { return x.id === card.dataset.card; })[0] : null;
         if (!c) { return; }
         if (c.special === 'destination') {
-          var addr = (state.destination || '').trim();
-          openOverlay({
-            cat: cat.icon + ' ' + cat.title,
-            sub: '',
-            ko: c.ko,
-            rom: c.rom,
-            en: addr ? D.subEn : c.en,
-            address: addr,
-            hint: addr ? 'Show this screen to the driver.' : D.emptyHint
-          });
+          var first = 0;
+          for (var k = 0; k < state.destinations.length; k++) {
+            if ((state.destinations[k].address || '').trim()) { first = k; break; }
+          }
+          openDestination(first);
         } else {
           openOverlay({ cat: cat.icon + ' ' + cat.title, ko: c.ko, rom: c.rom, en: c.en, address: '', hint: 'Show this screen to the person in front of you.' });
         }
@@ -587,16 +667,153 @@
       });
     });
 
-    /* destination input */
-    var destInput = $('#dest-input');
-    destInput.value = state.destination || '';
-    destInput.addEventListener('input', function () {
-      state.destination = destInput.value;
-      saveState();
-      updateDestSaved();
-    });
+    /* destination slots (3 saved taxi addresses) + custom big-text card */
+    renderDestSlots();
+    bindCustomCard();
     updateAllergyPreview();
+    syncDestUI();
+  }
+
+  function renderDestSlots() {
+    var D = CFG.showThis.destination;
+    var host = $('#dest-slots');
+    if (!host) { return; }
+    host.innerHTML = D.slots.map(function (s, i) {
+      var inputId = i === 0 ? 'dest-input' : 'dest-input-' + i;
+      var savedId = i === 0 ? 'dest-saved' : 'dest-saved-' + i;
+      return '<div class="dest-slot" data-slot="' + i + '">' +
+        '<div class="dest-slot-top">' +
+        '<input type="text" class="dest-label" id="dest-label-' + i + '" maxlength="24" autocomplete="off" value="' + esc(s.label) + '" aria-label="Slot ' + (i + 1) + ' label">' +
+        '<span class="dest-saved off" id="' + savedId + '">' + esc(D.notSavedText) + '</span>' +
+        '</div>' +
+        '<input type="text" class="dest-address" id="' + inputId + '" lang="ko" autocomplete="off" placeholder="' + esc(D.placeholder) + '" aria-label="' + esc(s.label) + ' address in Korean">' +
+        '<div class="dest-slot-actions">' +
+        '<button type="button" class="btn secondary small dest-show-btn" data-show-slot="' + i + '">' + esc(D.showCta) + '</button>' +
+        '<button type="button" class="btn ghost small dest-clear-btn" data-clear-slot="' + i + '">' + esc(D.clearCta) + '</button>' +
+        '</div></div>';
+    }).join('');
+
+    D.slots.forEach(function (s, i) {
+      var labelEl = $('#dest-label-' + i);
+      var addrEl = $(i === 0 ? '#dest-input' : '#dest-input-' + i);
+      if (labelEl) {
+        labelEl.addEventListener('input', function () {
+          state.destinations[i].label = labelEl.value;
+          saveState();
+        });
+        labelEl.addEventListener('blur', function () {
+          if (!labelEl.value.trim()) {
+            labelEl.value = s.label;
+            state.destinations[i].label = s.label;
+            saveState();
+          }
+        });
+      }
+      if (addrEl) {
+        addrEl.addEventListener('input', function () {
+          state.destinations[i].address = addrEl.value;
+          saveState();
+          updateDestSaved();
+        });
+      }
+    });
+    $$('[data-show-slot]', host).forEach(function (btn) {
+      btn.addEventListener('click', function () { openDestination(parseInt(btn.dataset.showSlot, 10)); });
+    });
+    $$('[data-clear-slot]', host).forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var i = parseInt(btn.dataset.clearSlot, 10);
+        state.destinations[i] = { label: D.slots[i].label, address: '' };
+        saveState();
+        syncDestUI();
+      });
+    });
+  }
+
+  function normalizeDestinations(arr) {
+    return CFG.showThis.destination.slots.map(function (s, i) {
+      var def = { label: s.label, address: '' };
+      var src = Array.isArray(arr) ? arr[i] : null;
+      if (src && typeof src === 'object') {
+        if (typeof src.label === 'string' && src.label.trim()) { def.label = src.label; }
+        if (typeof src.address === 'string') { def.address = src.address; }
+      }
+      return def;
+    });
+  }
+
+  function syncDestUI() {
+    var D = CFG.showThis.destination;
+    D.slots.forEach(function (s, i) {
+      var labelEl = $('#dest-label-' + i);
+      var addrEl = $(i === 0 ? '#dest-input' : '#dest-input-' + i);
+      var slot = state.destinations[i] || { label: s.label, address: '' };
+      if (labelEl) { labelEl.value = slot.label || s.label; }
+      if (addrEl) { addrEl.value = slot.address || ''; }
+    });
     updateDestSaved();
+  }
+
+  function openDestination(i) {
+    var D = CFG.showThis.destination;
+    var cat = findCategory('taxi');
+    var card = cat ? cat.cards.filter(function (x) { return x.special === 'destination'; })[0] : null;
+    var slot = state.destinations[i] || { label: D.slots[i].label, address: '' };
+    var addr = (slot.address || '').trim();
+    var label = (slot.label || '').trim() || D.slots[i].label;
+    openOverlay({
+      cat: (cat ? cat.icon + ' ' + cat.title : '🚕 Taxi / Directions'),
+      sub: label,
+      ko: card ? card.ko : '여기로 가 주세요',
+      rom: card ? card.rom : 'Yeogiro ga juseyo',
+      en: addr ? D.subEn : (card ? card.en : 'Please take me here.'),
+      address: addr,
+      hint: addr ? 'Show this screen to the driver.' : D.emptyHint
+    });
+  }
+
+  function updateCustomUI() {
+    var C = CFG.showThis.custom;
+    var ta = $('#custom-text');
+    var btn = $('#custom-show-btn');
+    var g = $('#custom-google');
+    var p = $('#custom-papago');
+    if (!ta || !C || !btn || !g || !p) { return; }
+    var text = (state.customText || '').trim();
+    btn.disabled = !text;
+    g.href = C.google.base + encodeURIComponent(text);
+    p.href = C.papago.base + encodeURIComponent(text);
+    [g, p].forEach(function (a) {
+      a.classList.toggle('is-off', !text);
+      a.setAttribute('aria-disabled', text ? 'false' : 'true');
+    });
+    var hint = $('#custom-translate-hint');
+    if (hint) { hint.textContent = text ? C.translateHint : C.translateEmptyHint; }
+  }
+
+  function bindCustomCard() {
+    var C = CFG.showThis.custom;
+    var ta = $('#custom-text');
+    if (!ta || !C) { return; }
+    ta.value = state.customText || '';
+    ta.addEventListener('input', function () {
+      state.customText = ta.value;
+      saveState();
+      updateCustomUI();
+    });
+    $('#custom-show-btn').addEventListener('click', function () {
+      var text = (state.customText || '').trim();
+      if (!text) { return; }
+      openOverlay({
+        cat: C.overlayCat, sub: '', ko: text, rom: '', en: '',
+        address: '', hint: C.overlayHint, custom: true
+      });
+    });
+    ['#custom-google', '#custom-papago'].forEach(function (sel) {
+      var a = $(sel);
+      if (a) { a.addEventListener('click', function (e) { if (!(state.customText || '').trim()) { e.preventDefault(); } }); }
+    });
+    updateCustomUI();
   }
 
   function findCategory(id) {
@@ -622,11 +839,15 @@
   }
 
   function updateDestSaved() {
-    var badge = $('#dest-saved');
-    if (!badge) { return; }
-    var has = !!(state.destination || '').trim();
-    badge.textContent = has ? '✓ Saved on this device' : 'Not saved yet';
-    badge.classList.toggle('off', !has);
+    var D = CFG.showThis.destination;
+    D.slots.forEach(function (s, i) {
+      var badge = $(i === 0 ? '#dest-saved' : '#dest-saved-' + i);
+      if (!badge) { return; }
+      var slot = state.destinations[i] || { address: '' };
+      var has = !!(slot.address || '').trim();
+      badge.textContent = has ? D.savedText : D.notSavedText;
+      badge.classList.toggle('off', !has);
+    });
   }
 
   /* ---------------------------------------------------------------- overlay */
@@ -637,11 +858,16 @@
     var sub = $('#overlay-sub');
     if (o.sub) { sub.textContent = o.sub; sub.hidden = false; } else { sub.textContent = ''; sub.hidden = true; }
     $('#overlay-ko').textContent = o.ko || '';
-    $('#overlay-rom').textContent = o.rom || '';
+    var romEl = $('#overlay-rom');
+    romEl.textContent = o.rom || '';
+    romEl.hidden = !o.rom;
     var addr = $('#overlay-address');
     if (o.address) { addr.textContent = o.address; addr.hidden = false; } else { addr.textContent = ''; addr.hidden = true; }
-    $('#overlay-en').textContent = o.en || '';
+    var enEl = $('#overlay-en');
+    enEl.textContent = o.en || '';
+    enEl.hidden = !o.en;
     $('#overlay-hint').textContent = o.hint || '';
+    ov.classList.toggle('is-custom', !!o.custom);
     ov.hidden = false;
     document.body.classList.add('overlay-open');
     document.documentElement.style.overflow = 'hidden';
@@ -731,9 +957,16 @@
 
     var saved = loadSaved();
     if (saved) {
-      ['days', 'ridesPerDay', 'fare', 'excluded', 'excludedRidesPerDay', 'excludedFare', 'hasTmoney', 'foreignCard', 'destination'].forEach(function (k) {
+      ['days', 'ridesPerDay', 'fare', 'excluded', 'excludedRidesPerDay', 'excludedFare', 'hasTmoney', 'foreignCard', 'currency', 'customText'].forEach(function (k) {
         if (typeof saved[k] !== 'undefined' && saved[k] !== null) { state[k] = saved[k]; }
       });
+      if (Array.isArray(saved.destinations)) {
+        state.destinations = normalizeDestinations(saved.destinations);
+      } else if (typeof saved.destination === 'string' && saved.destination.trim()) {
+        /* legacy single destination (v1) → slot 0 */
+        state.destinations = normalizeDestinations(null);
+        state.destinations[0].address = saved.destination;
+      }
       if (Array.isArray(saved.allergies)) {
         allergySelection = {};
         saved.allergies.forEach(function (k) {
@@ -753,16 +986,21 @@
     state.excluded = !!state.excluded;
     state.hasTmoney = !!state.hasTmoney;
     state.foreignCard = !!state.foreignCard;
-    state.destination = typeof state.destination === 'string' ? state.destination : '';
+    if (!currencyList().some(function (c) { return c.code === state.currency; })) {
+      state.currency = (CFG.currencies && CFG.currencies.default) || (currencyList()[0] && currencyList()[0].code) || 'USD';
+    }
+    state.customText = typeof state.customText === 'string' ? state.customText : '';
+    state.destinations = normalizeDestinations(state.destinations);
 
     writeForm();
     recalc();
 
-    // sync saved allergies/destination into rendered inputs
+    // sync saved allergies / destinations / custom card into rendered inputs
     $$('input[data-allergen]').forEach(function (cb) { cb.checked = !!allergySelection[cb.dataset.allergen]; });
-    if ($('#dest-input')) { $('#dest-input').value = state.destination; }
+    if ($('#custom-text')) { $('#custom-text').value = state.customText; }
     updateAllergyPreview();
-    updateDestSaved();
+    syncDestUI();
+    updateCustomUI();
 
     bindCalc();
     bindTabs();

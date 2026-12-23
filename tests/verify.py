@@ -14,6 +14,7 @@ import socket
 import subprocess
 import sys
 import time
+import urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -27,6 +28,15 @@ GUIDES = [
     "https://ko-fi.com/s/63d9e06591",
     "https://ko-fi.com/s/ff4e318e78",
 ]
+KOFI_URL = "https://ko-fi.com/seoullocallab"
+RATES = {"USD": ("$", 1337.6, 2), "EUR": ("€", 1431.37, 2), "JPY": ("¥", 8.2762, 0)}
+GOOGLE_BASE = "https://translate.google.com/?sl=en&tl=ko&text="
+PAPAGO_BASE = "https://papago.naver.com/?sk=en&tk=ko&st="
+
+
+def fx(krw, code):
+    sym, rate, dec = RATES[code]
+    return f"≈ {sym}{krw / rate:,.{dec}f}"
 
 BUNDLED_LIBS = "/workspace/.local/chromium-deps/root/usr/lib/x86_64-linux-gnu"
 if os.path.isdir(BUNDLED_LIBS):
@@ -185,7 +195,23 @@ def run_static_checks(page, console_issues):
     # guides
     guide_links = page.eval_on_selector_all("#guides-grid a.guide-cta", "els => els.map(a => ({href: a.getAttribute('href'), rel: a.getAttribute('rel'), target: a.getAttribute('target')}))")
     check("guides.links", "Seoul Local Lab 1·2·3호 Ko-fi 실링크 3개", [g["href"] for g in guide_links] == GUIDES and all(g["target"] == "_blank" and "noopener" in (g["rel"] or "") for g in guide_links), str([g["href"] for g in guide_links]))
+    kofi = page.eval_on_selector("#kofi-line a.kofi-btn", "a => ({href: a.getAttribute('href'), target: a.getAttribute('target'), rel: a.getAttribute('rel'), text: a.textContent.trim()})")
+    kofi_after = page.evaluate("(() => { const g = document.querySelector('#guides-grid'); const k = document.querySelector('#kofi-line'); return !!(g && k && (g.compareDocumentPosition(k) & Node.DOCUMENT_POSITION_FOLLOWING)); })()")
+    check("guides.kofi", "Ko-fi 커피 한 줄: guides 카드 아래 · seoullocallab · noopener noreferrer · _blank",
+          kofi["href"] == KOFI_URL and kofi["target"] == "_blank" and "noopener" in (kofi["rel"] or "") and "noreferrer" in (kofi["rel"] or "")
+          and "Buy us a coffee" in kofi["text"] and "Saved money on your Seoul trip?" in N(page.inner_text("#kofi-line")) and kofi_after,
+          f"{kofi} after={kofi_after}")
     check("static.no_coupang", "쿠팡·해외 제휴 링크 없음", "coupang" not in html.lower() and "everbee" not in html.lower())
+
+    # config single source for the v2 additions
+    cfgv = page.evaluate("""() => { const c = window.SEOULTAP.config; return {
+        cur: c.currencies.list.map(x => [x.code, x.krwPer, x.decimals]), verified: c.currencies.verifiedDate,
+        em: c.emergency.items.map(x => [x.number, x.tel]), kofi: c.koFi.url, slots: c.showThis.destination.slots.map(s => s.label),
+        custom: !!(c.showThis.custom && c.showThis.custom.google && c.showThis.custom.papago), vdate: c.verifiedDate } }""")
+    check("config.v2", "config.js 단일 소스: 통화3(기준일 2026-12-24)·비상3·Ko-fi·목적지3·커스텀",
+          cfgv["cur"] == [["USD", 1337.6, 2], ["EUR", 1431.37, 2], ["JPY", 8.2762, 0]] and cfgv["verified"] == "2026-12-24" and cfgv["vdate"] == "2026-12-24"
+          and cfgv["em"] == [["1330", "tel:1330"], ["112", "tel:112"], ["119", "tel:119"]] and cfgv["kofi"] == KOFI_URL
+          and cfgv["slots"] == ["Hotel", "Spot 1", "Spot 2"] and cfgv["custom"], str(cfgv))
 
     # sources count
     src_n = page.locator("#sources-list li").count()
@@ -205,6 +231,9 @@ def run_calculator_checks(page):
             "badge": N(page.inner_text("#verdict-badge")),
             "sub": N(page.inner_text("#verdict-sub")),
             "usd": N(page.inner_text("#verdict-usd")),
+            "tm_usd": N(page.inner_text("#tmoney-usd")),
+            "cl_usd": N(page.inner_text("#climate-usd")),
+            "rate": N(page.inner_text("#result-rate")),
             "chips": N(page.inner_text("#combo-chips")),
             "tm_bd": N(page.inner_text("#tmoney-breakdown")),
             "cl_bd": N(page.inner_text("#climate-breakdown")),
@@ -221,8 +250,27 @@ def run_calculator_checks(page):
     check("calc.default.tmoney", "기본 T-money = ₩34,000", d["tmoney"] == money(exp["tmoney"]) == "₩34,000", d["tmoney"])
     check("calc.default.climate", "기본 Climate = ₩18,666 (5일권 15,000 + 카드 3,000 + 수수료 666)", d["climate"] == money(exp["climate"]) == "₩18,666", d["climate"])
     check("calc.default.savings", "기본 절약 = ₩15,334 · Climate Card wins", d["save"] == "₩15,334" and "Climate Card wins" in d["badge"] and "Climate Card is cheaper" in d["sub"], f"{d['save']} / {d['badge']}")
-    check("calc.default.usd", "기본 USD 참고 ≈ $11.45", d["usd"] == "≈ $11.45", d["usd"])
+    check("calc.default.usd", "기본 USD 참고 ≈ $11.46 (₩1,337.6/USD)", d["usd"] == fx(15334, "USD") == "≈ $11.46" and d["tm_usd"] == fx(34000, "USD") and d["cl_usd"] == fx(18666, "USD") and d["rate"] == "$1 ≈ ₩1,337.6", f"{d['usd']} {d['tm_usd']} {d['cl_usd']} {d['rate']}")
     check("calc.default.combo", "기본 최적 조합 = 5-day pass ×1", "5-day pass ×1" in d["chips"] and "Pass combo: 5-day pass" in d["cl_bd"], d["chips"])
+
+    # currency toggle chips (EUR / JPY / back to USD)
+    cur_chips = page.eval_on_selector_all("#currency-chips .cur-chip", "els => els.map(b => b.dataset.currency)")
+    check("currency.chips", "결과 카드 USD·EUR·JPY 전환 칩 3개 (기본 USD 활성)", cur_chips == ["USD", "EUR", "JPY"] and page.get_attribute('.cur-chip[data-currency="USD"]', "aria-pressed") == "true", str(cur_chips))
+    page.click('.cur-chip[data-currency="EUR"]')
+    d = read_result()
+    check("currency.eur", "EUR 전환: 절약 €10.71 · T-money €23.75 · Climate €13.04 · €1 ≈ ₩1,431.37",
+          d["usd"] == fx(15334, "EUR") and d["tm_usd"] == fx(34000, "EUR") and d["cl_usd"] == fx(18666, "EUR") and d["rate"] == "€1 ≈ ₩1,431.37"
+          and page.get_attribute('.cur-chip[data-currency="EUR"]', "aria-pressed") == "true" and page.get_attribute('.cur-chip[data-currency="USD"]', "aria-pressed") == "false",
+          f"{d['usd']} {d['tm_usd']} {d['cl_usd']} {d['rate']}")
+    page.click('.cur-chip[data-currency="JPY"]')
+    d = read_result()
+    check("currency.jpy", "JPY 전환: 절약 ¥1,853 (0자리) · T-money ¥4,108 · Climate ¥2,255 · ¥1 ≈ ₩8.2762",
+          d["usd"] == fx(15334, "JPY") and d["tm_usd"] == fx(34000, "JPY") and d["cl_usd"] == fx(18666, "JPY") and d["rate"] == "¥1 ≈ ₩8.2762" and "." not in d["usd"],
+          f"{d['usd']} {d['tm_usd']} {d['cl_usd']} {d['rate']}")
+    check("currency.stored", "통화 선택 localStorage 저장 (JPY)", page.evaluate("JSON.parse(localStorage.getItem('seoultap:v1')).currency") == "JPY")
+    page.click('.cur-chip[data-currency="USD"]')
+    d = read_result()
+    check("currency.back_usd", "USD로 복귀 → ≈ $11.46 · $1 ≈ ₩1,337.6", d["usd"] == "≈ $11.46" and d["rate"] == "$1 ≈ ₩1,337.6", f"{d['usd']} {d['rate']}")
     check("calc.default.breakdown", "기본 내역: T-money 카드 3,000 · 외국카드 수수료 3.7%", "T-money card" in d["tm_bd"] and "₩3,000" in d["tm_bd"] and "Foreign card fee (3.7%)" in d["cl_bd"] and "₩666" in d["cl_bd"], d["tm_bd"] + " | " + d["cl_bd"])
     check("calc.default.breakeven", "손익분기 안내 (2.5 rides/day, ₩3,000/day)", "2.5 covered rides a day" in d["be"] and "₩3,000/day" in d["be"], d["be"])
 
@@ -231,7 +279,7 @@ def run_calculator_checks(page):
     d = read_result()
     check("calc.fc_off", "외국카드 OFF → Climate ₩18,000 · 절약 ₩16,000 · 수수료 줄 없음",
           d["climate"] == "₩18,000" and d["save"] == "₩16,000" and "Foreign card fee" not in d["cl_bd"], f"{d['climate']} {d['save']}")
-    check("calc.fc_off.usd", "USD 참고 ≈ $11.95", d["usd"] == "≈ $11.95", d["usd"])
+    check("calc.fc_off.usd", "USD 참고 ≈ $11.96", d["usd"] == fx(16000, "USD") == "≈ $11.96", d["usd"])
 
     # has T-money card + fc off
     page.check("#hasTmoney")
@@ -355,6 +403,17 @@ def run_show_checks(page, browser):
     check("tabs.show", "Show This 탭 전환: 계산 패널 숨김 · 문구 패널 표시",
           page.is_visible("#panel-show") and not page.is_visible("#panel-calc")
           and page.get_attribute("#tab-show", "aria-selected") == "true" and page.get_attribute("#tab-calc", "aria-selected") == "false")
+
+    # emergency one-tap buttons (top of Show This tab)
+    em = page.eval_on_selector_all("#emergency-grid a.emergency-btn", "els => els.map(a => ({href: a.getAttribute('href'), text: a.innerText.replace(/\\s+/g, ' ').trim(), h: a.getBoundingClientRect().height}))")
+    em_before_cats = page.evaluate("(() => { const e = document.querySelector('.emergency-card'); const c = document.querySelector('#show-categories'); return !!(e && c && (e.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING)); })()")
+    check("show.emergency", "긴급 전화 원터치 3종 (tel:1330 · tel:112 · tel:119) · Show This 상단 · ≥44px",
+          len(em) == 3 and [e["href"] for e in em] == ["tel:1330", "tel:112", "tel:119"]
+          and "1330" in em[0]["text"] and "Korea Travel Hotline" in em[0]["text"] and "24h" in em[0]["text"] and "English" in em[0]["text"]
+          and "112" in em[1]["text"] and "Police" in em[1]["text"]
+          and "119" in em[2]["text"] and "Fire / Ambulance" in em[2]["text"]
+          and all(e["h"] >= 44 for e in em) and em_before_cats,
+          f"{em} before={em_before_cats}")
     cats = page.eval_on_selector_all("#show-categories .show-category .cat-head h2", "els => els.map(e => e.textContent.trim())")
     check("show.categories", "4개 카테고리: Food / Dining · Pharmacy / Urgent · Taxi / Directions · Shopping / Basics",
           cats == ["Food / Dining", "Pharmacy / Urgent", "Taxi / Directions", "Shopping / Basics"], str(cats))
@@ -440,41 +499,104 @@ def run_show_checks(page, browser):
         page.uncheck(f'input[data-allergen="{k}"]')
     check("show.allergy_empty", "선택 0개 → 표시 버튼 비활성", page.is_disabled("#show-allergy-btn"))
 
-    # destination save + persistence
-    page.fill("#dest-input", "서울시 중구 명동길 14")
+    # taxi destination favorites — 3 slots
+    slot_labels = page.eval_on_selector_all("#dest-slots .dest-label", "els => els.map(e => e.value)")
+    slot_inputs = page.locator("#dest-slots .dest-address").count()
+    check("dest.slots", "택시 목적지 슬롯 3개 (Hotel · Spot 1 · Spot 2)", slot_labels == ["Hotel", "Spot 1", "Spot 2"] and slot_inputs == 3, f"{slot_labels} inputs={slot_inputs}")
+    addrs = ["서울시 중구 명동길 14", "서울시 마포구 연남로 1", "서울시 강남구 테헤란로 152"]
+    page.fill("#dest-input", addrs[0])
+    page.fill("#dest-label-1", "Cafe")
+    page.fill("#dest-input-1", addrs[1])
+    page.fill("#dest-input-2", addrs[2])
     page.wait_for_timeout(150)
-    saved_txt = N(page.inner_text("#dest-saved"))
-    ls = page.evaluate("JSON.parse(localStorage.getItem('seoultap:v1')).destination")
-    check("show.dest_save", "택시 목적지 한글 주소 입력 → localStorage 저장 표시", "Saved" in saved_txt and ls == "서울시 중구 명동길 14", f"{saved_txt} | {ls}")
-    page.locator('.phrase-card[data-card="destination"]').click()
+    ls_dest = page.evaluate("JSON.parse(localStorage.getItem('seoultap:v1')).destinations")
+    check("dest.save", "라벨·한글 주소 입력 → localStorage 3슬롯 저장 + Saved 배지",
+          ls_dest == [{"label": "Hotel", "address": addrs[0]}, {"label": "Cafe", "address": addrs[1]}, {"label": "Spot 2", "address": addrs[2]}]
+          and all("Saved" in N(page.inner_text(s)) for s in ["#dest-saved", "#dest-saved-1", "#dest-saved-2"]),
+          f"{ls_dest}")
+    page.click('[data-show-slot="1"]')
     page.wait_for_timeout(200)
-    check("show.dest_overlay", "목적지 카드 → 여기로 가 주세요 + 입력 주소 표시",
-          N(page.inner_text("#overlay-ko")) == "여기로 가 주세요" and page.is_visible("#overlay-address")
-          and N(page.inner_text("#overlay-address")) == "서울시 중구 명동길 14"
-          and N(page.inner_text("#overlay-en")) == "Please take me to this address.",
-          f"{N(page.inner_text('#overlay-ko'))} | {N(page.inner_text('#overlay-address'))}")
+    ov1_box = page.locator("#show-overlay").bounding_box(); vp1 = page.viewport_size
+    ko_fs1 = page.evaluate("parseFloat(getComputedStyle(document.getElementById('overlay-ko')).fontSize)")
+    addr_fs = page.evaluate("parseFloat(getComputedStyle(document.getElementById('overlay-address')).fontSize)")
+    check("dest.show_overlay", "슬롯 탭 → 전체 화면 즉시 표시: 라벨 Cafe · 여기로 가 주세요 · 주소 큰 글씨",
+          page.is_visible("#show-overlay") and abs(ov1_box["width"] - vp1["width"]) <= 1 and abs(ov1_box["height"] - vp1["height"]) <= 1
+          and N(page.inner_text("#overlay-sub")) == "Cafe" and N(page.inner_text("#overlay-ko")) == "여기로 가 주세요"
+          and page.is_visible("#overlay-address") and N(page.inner_text("#overlay-address")) == addrs[1]
+          and N(page.inner_text("#overlay-en")) == "Please take me to this address." and ko_fs1 >= 40 and addr_fs >= 20,
+          f"sub={N(page.inner_text('#overlay-sub'))} addr={N(page.inner_text('#overlay-address'))} ko={ko_fs1} addr={addr_fs}")
     page.screenshot(path=os.path.join(PREVIEWS, "showthis_dest_overlay.png"))
     page.click("#overlay-close")
     page.wait_for_timeout(120)
+    page.locator('.phrase-card[data-card="destination"]').click()
+    page.wait_for_timeout(150)
+    check("dest.card_first", "여기로 가 주세요 카드 → 첫 번째 입력 슬롯(Hotel) 표시",
+          N(page.inner_text("#overlay-address")) == addrs[0] and N(page.inner_text("#overlay-sub")) == "Hotel",
+          f"{N(page.inner_text('#overlay-sub'))} {N(page.inner_text('#overlay-address'))}")
+    page.click("#overlay-close")
+    page.wait_for_timeout(100)
+    page.click('[data-clear-slot="2"]')
+    page.wait_for_timeout(100)
+    dest2 = page.evaluate("JSON.parse(localStorage.getItem('seoultap:v1')).destinations[2]")
+    check("dest.clear", "슬롯 삭제(Clear) → 주소 비움 · 라벨 기본값 복귀 · Not saved",
+          page.input_value("#dest-input-2") == "" and page.input_value("#dest-label-2") == "Spot 2" and dest2 == {"label": "Spot 2", "address": ""}
+          and "Not saved" in N(page.inner_text("#dest-saved-2")), f"{dest2} {N(page.inner_text('#dest-saved-2'))}")
 
-    # reload -> destination + allergies persisted (allergies re-checked before: check one)
+    # reload -> destinations + allergies persisted
     page.check('input[data-allergen="dairy"]')
     page.wait_for_timeout(100)
     page.reload(wait_until="load")
     page.wait_for_timeout(300)
     page.click("#tab-show"); page.wait_for_timeout(200)
-    check("show.dest_persist", "새로고침 후 목적지 유지", page.input_value("#dest-input") == "서울시 중구 명동길 14" and "Saved" in N(page.inner_text("#dest-saved")), page.input_value("#dest-input"))
+    check("dest.persist", "새로고침 후 슬롯 3개 유지 (Hotel·Cafe / Spot 2 비움)",
+          page.input_value("#dest-input") == addrs[0] and page.input_value("#dest-label-1") == "Cafe" and page.input_value("#dest-input-1") == addrs[1] and page.input_value("#dest-input-2") == "",
+          f"{page.input_value('#dest-input')} / {page.input_value('#dest-input-1')}")
     check("show.allergy_persist", "새로고침 후 알레르기 선택 유지 (유제품)", page.is_checked('input[data-allergen="dairy"]') and N(page.inner_text("#allergy-preview-ko")) == "유제품 빼주세요", N(page.inner_text("#allergy-preview-ko")))
 
     # empty destination fallback
-    page.fill("#dest-input", "")
+    page.click('[data-clear-slot="0"]')
+    page.click('[data-clear-slot="1"]')
     page.wait_for_timeout(100)
     page.locator('.phrase-card[data-card="destination"]').click()
     page.wait_for_timeout(150)
-    check("show.dest_empty", "주소 비움 → 오버레이에 주소 숨김 + 안내 문구", not page.is_visible("#overlay-address") and "Add your Korean address" in N(page.inner_text("#overlay-hint")), N(page.inner_text("#overlay-hint")))
+    check("dest.empty", "주소 모두 비움 → 오버레이에 주소 숨김 + 안내 문구", not page.is_visible("#overlay-address") and "Add your Korean address" in N(page.inner_text("#overlay-hint")), N(page.inner_text("#overlay-hint")))
     page.click("#overlay-close")
-    page.fill("#dest-input", "서울시 중구 명동길 14")
     page.uncheck('input[data-allergen="dairy"]')
+
+    # custom big-text card + one-tap translation links
+    check("custom.empty", "Custom big-text 카드: 빈 입력 → Show 비활성 · 번역 링크 aria-disabled · 새 탭",
+          page.is_disabled("#custom-show-btn") and page.get_attribute("#custom-google", "aria-disabled") == "true" and page.get_attribute("#custom-papago", "aria-disabled") == "true"
+          and page.get_attribute("#custom-google", "target") == "_blank" and "noopener" in (page.get_attribute("#custom-google", "rel") or "") and "noreferrer" in (page.get_attribute("#custom-google", "rel") or "")
+          and page.get_attribute("#custom-papago", "target") == "_blank" and "noopener" in (page.get_attribute("#custom-papago", "rel") or "") and "noreferrer" in (page.get_attribute("#custom-papago", "rel") or ""))
+    ko_text = "화장실이 어디예요?"
+    page.fill("#custom-text", ko_text)
+    page.wait_for_timeout(100)
+    g_href = page.get_attribute("#custom-google", "href")
+    p_href = page.get_attribute("#custom-papago", "href")
+    check("custom.translate_links", "텍스트 입력 → Google Translate / Papago 링크 (URL 인코딩, localStorage 저장)",
+          g_href == GOOGLE_BASE + urllib.parse.quote(ko_text, safe="") and p_href == PAPAGO_BASE + urllib.parse.quote(ko_text, safe="")
+          and not page.is_disabled("#custom-show-btn") and page.evaluate("JSON.parse(localStorage.getItem('seoultap:v1')).customText") == ko_text,
+          f"{g_href} | {p_href}")
+    page.click("#custom-show-btn")
+    page.wait_for_timeout(200)
+    ovc_box = page.locator("#show-overlay").bounding_box(); vpc = page.viewport_size
+    ko_fsc = page.evaluate("parseFloat(getComputedStyle(document.getElementById('overlay-ko')).fontSize)")
+    check("custom.overlay", "Show big text → 전체 화면 큰 글씨 카드 (로마자·영문 숨김, 커스텀 클래스)",
+          page.is_visible("#show-overlay") and abs(ovc_box["width"] - vpc["width"]) <= 1 and abs(ovc_box["height"] - vpc["height"]) <= 1
+          and N(page.inner_text("#overlay-ko")) == ko_text and not page.is_visible("#overlay-rom") and not page.is_visible("#overlay-en")
+          and "is-custom" in (page.get_attribute("#show-overlay", "class") or "") and ko_fsc >= 40,
+          f"ko={N(page.inner_text('#overlay-ko'))} fs={ko_fsc} romvis={page.is_visible('#overlay-rom')} envis={page.is_visible('#overlay-en')}")
+    page.screenshot(path=os.path.join(PREVIEWS, "showthis_custom_overlay.png"))
+    page.keyboard.press("Escape"); page.wait_for_timeout(120)
+    en_text = "Where is the bathroom?"
+    page.fill("#custom-text", en_text); page.wait_for_timeout(100)
+    check("custom.english_links", "영문 입력 → Google/Papago 링크 갱신",
+          page.get_attribute("#custom-google", "href") == GOOGLE_BASE + urllib.parse.quote(en_text, safe="") and page.get_attribute("#custom-papago", "href") == PAPAGO_BASE + urllib.parse.quote(en_text, safe=""),
+          page.get_attribute("#custom-google", "href"))
+    page.reload(wait_until="load"); page.wait_for_timeout(300); page.click("#tab-show"); page.wait_for_timeout(200)
+    check("custom.persist", "새로고침 후 커스텀 텍스트·번역 링크 유지", page.input_value("#custom-text") == en_text and page.get_attribute("#custom-google", "href") == GOOGLE_BASE + urllib.parse.quote(en_text, safe=""), page.input_value("#custom-text"))
+    page.fill("#custom-text", ""); page.wait_for_timeout(100)
+    check("custom.clear", "텍스트 지움 → Show 버튼 다시 비활성 · 링크 aria-disabled", page.is_disabled("#custom-show-btn") and page.get_attribute("#custom-google", "aria-disabled") == "true")
 
     # keyboard tabs
     page.focus("#tab-show")
@@ -517,7 +639,15 @@ def run_responsive_checks(browser, base):
     page.click("#tab-show"); page.wait_for_timeout(250)
     sw2 = page.evaluate("({sw: document.documentElement.scrollWidth, iw: window.innerWidth})")
     check("resp.mobile.show", "모바일 Show This: 가로 스크롤 0 · 카테고리 4개", sw2["sw"] <= sw2["iw"] and page.locator("#show-categories .show-category").count() == 4, str(sw2))
+    m_sec = page.evaluate("({em: document.querySelectorAll('#emergency-grid .emergency-btn').length, slots: document.querySelectorAll('#dest-slots .dest-slot').length, custom: !!document.querySelector('#custom-text') && document.querySelector('#custom-show-btn').getBoundingClientRect().width > 0})")
+    check("resp.mobile.show.v2", "모바일 Show This: 긴급 3 · 목적지 슬롯 3 · Custom 카드 표시", m_sec == {"em": 3, "slots": 3, "custom": True}, str(m_sec))
     page.screenshot(path=os.path.join(PREVIEWS, "mobile_showthis.png"), full_page=True)
+    # mobile custom big-text overlay (long Korean sentence) no overflow
+    page.fill("#custom-text", "저희는 지금 서울역으로 가고 있습니다. 도착하면 알려주세요.")
+    page.click("#custom-show-btn"); page.wait_for_timeout(200)
+    c_ov = page.evaluate("({sw: document.getElementById('show-overlay').scrollWidth, iw: window.innerWidth, ko: document.getElementById('overlay-ko').getBoundingClientRect().width})")
+    check("resp.mobile.custom_overlay", "모바일 390 커스텀 큰 글씨 오버레이: 가로 넘침 0", c_ov["sw"] <= c_ov["iw"] and c_ov["ko"] <= c_ov["iw"], str(c_ov))
+    page.click("#overlay-close")
     # mobile overlay long phrase (allergy 3) no overflow
     page.check('input[data-allergen="nuts"]'); page.check('input[data-allergen="seafood"]'); page.check('input[data-allergen="peanuts"]')
     page.click("#show-allergy-btn"); page.wait_for_timeout(250)
@@ -548,6 +678,13 @@ def run_responsive_checks(browser, base):
     check("storage.persist", "새로고침 후 계산 입력값 유지 (3일·6회 → ₩10,000 조합)",
           page.input_value("#days") == "3" and page.input_value("#rides") == "6" and "3-day pass" in N(page.inner_text("#combo-chips")),
           f"{page.input_value('#days')} {page.input_value('#rides')} {N(page.inner_text('#combo-chips'))}")
+    page.click('.cur-chip[data-currency="EUR"]'); page.wait_for_timeout(100)
+    eur_txt = N(page.inner_text("#verdict-usd"))
+    page.reload(wait_until="load"); page.wait_for_timeout(250)
+    check("storage.currency", "새로고침 후 통화 선택(EUR) 유지",
+          page.get_attribute('.cur-chip[data-currency="EUR"]', "aria-pressed") == "true" and N(page.inner_text("#verdict-usd")) == eur_txt and N(page.inner_text("#result-rate")) == "€1 ≈ ₩1,431.37",
+          f"{N(page.inner_text('#verdict-usd'))} {N(page.inner_text('#result-rate'))}")
+    page.click('.cur-chip[data-currency="USD"]')
     # query override
     page.goto(base + "/?d=7&r=6&f=1500&ex=1&e=2&ef=4750&tm=1&fc=0", wait_until="load"); page.wait_for_timeout(250)
     exp_q = py_calc(7, 6, 1500, 2, 4750, True, False)
@@ -556,6 +693,20 @@ def run_responsive_checks(browser, base):
           and page.is_checked("#excluded") and page.is_checked("#hasTmoney") and not page.is_checked("#foreignCard")
           and N(page.inner_text("#tmoney-total")) == money(exp_q["tmoney"]) and N(page.inner_text("#climate-total")) == money(exp_q["climate"]),
           f"{N(page.inner_text('#tmoney-total'))} vs {money(exp_q['tmoney'])} | {N(page.inner_text('#climate-total'))} vs {money(exp_q['climate'])}")
+    ctx.close()
+
+
+def run_legacy_dest_check(browser, base):
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900})
+    page = ctx.new_page()
+    page.goto(base + "/", wait_until="load"); page.wait_for_timeout(200)
+    page.evaluate("localStorage.setItem('seoultap:v1', JSON.stringify({destination: '서울시 중구 명동길 14'}))")
+    page.reload(wait_until="load"); page.wait_for_timeout(300)
+    page.click("#tab-show"); page.wait_for_timeout(200)
+    ok = page.input_value("#dest-input") == "서울시 중구 명동길 14" and page.input_value("#dest-label-0") == "Hotel" and "Saved" in N(page.inner_text("#dest-saved")) and page.input_value("#dest-input-1") == ""
+    page.click('.phrase-card[data-card="destination"]'); page.wait_for_timeout(150)
+    ok2 = N(page.inner_text("#overlay-address")) == "서울시 중구 명동길 14"
+    check("dest.legacy", "구버전 단일 목적지 저장값 → 슬롯 0으로 호환 마이그레이션", ok and ok2, f"{page.input_value('#dest-input')} | {ok2}")
     ctx.close()
 
 
@@ -591,7 +742,7 @@ def run_pwa_checks(browser, base):
     if offline_ok:
         page.click("#tab-show"); page.wait_for_timeout(150)
         page.locator('.phrase-card[data-card="not-spicy"]').click(); page.wait_for_timeout(150)
-        check("pwa.offline.showthis", "오프라인에서도 Show This 카드 동작", page.is_visible("#show-overlay") and N(page.inner_text("#overlay-ko")) == "안 맵게 해주세요")
+        check("pwa.offline.showthis", "오프라인에서도 Show This 카드·긴급번호·목적지 슬롯 동작", page.is_visible("#show-overlay") and N(page.inner_text("#overlay-ko")) == "안 맵게 해주세요" and page.locator("#emergency-grid .emergency-btn").count() == 3 and page.locator("#dest-slots .dest-slot").count() == 3)
     ctx.set_offline(False)
     ctx.close()
 
@@ -619,6 +770,7 @@ def main():
             ctx.close()
 
             run_responsive_checks(browser, base)
+            run_legacy_dest_check(browser, base)
             run_pwa_checks(browser, base)
             browser.close()
     finally:

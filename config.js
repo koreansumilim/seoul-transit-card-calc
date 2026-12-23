@@ -25,10 +25,38 @@ window.SEOULTAP_CONFIG = {
   verifiedBadge: 'Fares verified Dec 24, 2026',
   themeColor: '#EAF6FF',
 
-  /* Approximate USD conversion (show only as “≈”). */
+  /* Approximate currency conversion (show only as “≈”).
+     Rates: Korea Eximbank trade base rate (매매기준율), Dec 23, 2026 — verified 2026-12-24. */
   exchangeRate: {
-    krwPerUsd: 1339,
-    note: 'Approx. ₩1,339 = US$1 (central-bank reference rate, Dec 23, 2026). Actual card rates include bank fees.'
+    krwPerUsd: 1337.6,
+    note: 'Approx. ₩1,337.6 = US$1 (Korea Eximbank base rate, Dec 23, 2026). Actual card rates include bank fees.'
+  },
+  currencies: {
+    verifiedDate: '2026-12-24',
+    sourceLabel: 'Korea Eximbank trade base rate (매매기준율), Dec 23, 2026',
+    sourceUrl: 'https://www.koreaexim.go.kr/',
+    default: 'USD',
+    note: 'Reference only — your bank or card rate includes fees and spreads.',
+    list: [
+      { code: 'USD', symbol: '$', label: 'USD', name: 'US dollar', krwPer: 1337.6, decimals: 2 },
+      { code: 'EUR', symbol: '€', label: 'EUR', name: 'Euro', krwPer: 1431.37, decimals: 2 },
+      { code: 'JPY', symbol: '¥', label: 'JPY', name: 'Japanese yen', krwPer: 8.2762, decimals: 0 }
+    ]
+  },
+
+  /* ------------------------------------------------------------------------
+     Emergency numbers — one-tap tel: links (Show This tab, top)
+     ------------------------------------------------------------------------ */
+  emergency: {
+    kicker: 'Help · one tap',
+    title: 'Emergency numbers',
+    subtitle: 'Tap to call from any phone',
+    note: '1330 is the Korea Travel Hotline (24h, English interpretation) — for directions, police help and complaints. 112 police · 119 fire & ambulance.',
+    items: [
+      { number: '1330', tel: 'tel:1330', icon: '☎️', label: 'Korea Travel Hotline', sub: '24h · English' },
+      { number: '112', tel: 'tel:112', icon: '🚓', label: 'Police', sub: 'Emergency crime' },
+      { number: '119', tel: 'tel:119', icon: '🚑', label: 'Fire / Ambulance', sub: 'Medical emergency' }
+    ]
   },
 
   /* ------------------------------------------------------------------------
@@ -244,11 +272,36 @@ window.SEOULTAP_CONFIG = {
       subEn: 'I have a food allergy.'
     },
     destination: {
-      label: 'Your destination in Korean',
-      hint: 'Paste your hotel name or address in Korean from your booking confirmation. It stays on this device only.',
+      label: 'Your taxi destinations in Korean (up to 3)',
+      hint: 'Paste your hotel or address in Korean from your booking confirmation. Tap Show on a slot to display it big to the driver. Everything stays on this device only.',
       placeholder: 'e.g. 서울시 중구 명동길 14',
       subEn: 'Please take me to this address.',
-      emptyHint: 'Add your Korean address above to show it to the driver.'
+      emptyHint: 'Add your Korean address above to show it to the driver.',
+      savedText: '✓ Saved on this device',
+      notSavedText: 'Not saved yet',
+      showCta: 'Show ▸',
+      clearCta: 'Clear',
+      slots: [
+        { id: 'hotel', label: 'Hotel' },
+        { id: 'spot1', label: 'Spot 1' },
+        { id: 'spot2', label: 'Spot 2' }
+      ]
+    },
+
+    /* Custom big-text card + one-tap translation links (no translation API) */
+    custom: {
+      kicker: 'Anything else?',
+      title: 'Custom big-text card',
+      subtitle: 'Type or paste any Korean sentence and show it full-screen to the person in front of you. It never leaves this device.',
+      placeholder: 'Paste or type any Korean sentence (or your own text)…',
+      showCta: 'Show big text ▸',
+      emptyHint: 'Type something above to show it in big letters.',
+      overlayCat: '✍️ Custom big-text card',
+      overlayHint: 'Show this screen to the person in front of you.',
+      translateHint: 'Writing in English? Open your text in a translation app (opens a new tab):',
+      translateEmptyHint: 'Type English above to fill the translation links.',
+      google: { label: 'Open in Google Translate ↗', base: 'https://translate.google.com/?sl=en&tl=ko&text=' },
+      papago: { label: 'Open in Papago ↗', base: 'https://papago.naver.com/?sk=en&tk=ko&st=' }
     }
   },
 
@@ -285,6 +338,17 @@ window.SEOULTAP_CONFIG = {
         cta: 'View Guide No. 03'
       }
     ]
+  },
+
+  /* ------------------------------------------------------------------------
+     Quiet one-line coffee link (Seoul Local Lab · Ko-fi, verified 200 on 2026-12-24)
+     ------------------------------------------------------------------------ */
+  koFi: {
+    text: 'Saved money on your Seoul trip?',
+    cta: 'Buy us a coffee ☕',
+    url: 'https://ko-fi.com/seoullocallab',
+    note: 'Optional · Seoul Local Lab',
+    verifiedDate: '2026-12-24'
   },
 
   /* ------------------------------------------------------------------------
@@ -334,5 +398,5 @@ window.SEOULTAP_CONFIG = {
     }
   ],
 
-  disclaimer: 'SeoulTap is an independent travel tool and is not affiliated with the Seoul Metropolitan Government, Seoul Metro, T-money or AREX. Fares and rules were checked against official sources on Dec 24, 2026 and may change — confirm before you travel. USD figures are rough estimates.'
+  disclaimer: 'SeoulTap is an independent travel tool and is not affiliated with the Seoul Metropolitan Government, Seoul Metro, T-money or AREX. Fares and rules were checked against official sources on Dec 24, 2026 and may change — confirm before you travel. Currency figures are rough reference estimates, not your card rate.'
 };

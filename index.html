@@ -53,7 +53,10 @@
     "Excluded line cost input (Airport Railroad, Sinbundang, GTX)",
     "Foreign card 3.7% service fee option",
     "Show This full-screen Korean phrase cards with romanization",
-    "Allergy combination card and saved taxi destination",
+    "Allergy combination card and 3 saved taxi destinations",
+    "Emergency numbers one-tap call (1330, 112, 119)",
+    "USD / EUR / JPY reference conversion toggle",
+    "Custom big-text Korean card with Google Translate and Papago links",
     "Offline PWA"
   ],
   "author": { "@type": "Organization", "name": "KJI Studio" },
@@ -282,6 +285,10 @@
 
       <div class="result-stack">
         <div id="result-card" class="card result-card" aria-live="polite">
+          <div class="currency-bar">
+            <span class="currency-label" id="currency-label">Show ≈ in</span>
+            <div class="chip-row currency-chips" id="currency-chips" role="group" aria-labelledby="currency-label"></div>
+          </div>
           <div class="verdict" id="verdict">
             <span class="verdict-badge" id="verdict-badge">Climate Card wins</span>
             <p class="verdict-label">You save about</p>
@@ -318,7 +325,7 @@
           <div class="result-notes">
             <p class="breakeven" id="breakeven"></p>
             <p class="result-note" id="result-note"></p>
-            <p class="result-freshness">✓ <span id="result-date">Fares &amp; rules checked Dec 24, 2026</span> · USD ≈ ₩1,339</p>
+            <p class="result-freshness">✓ <span id="result-date">Fares &amp; rules checked Dec 24, 2026</span> · <span id="result-rate">US$1 ≈ ₩1,337.6</span></p>
           </div>
         </div>
 
@@ -419,6 +426,7 @@
       <p class="guides-sub" id="guides-sub"></p>
       <div class="guides-grid" id="guides-grid"></div>
       <p class="guides-disclosure">We publish these guides ourselves (Seoul Local Lab · KJI Studio). Links open the Ko-fi Shop.</p>
+      <p class="kofi-line" id="kofi-line"></p>
     </section>
   </section>
 
@@ -435,7 +443,39 @@
         <span class="pill offline">Full-screen · offline</span>
       </div>
     </div>
+    <section class="emergency-card card" aria-labelledby="emergency-title">
+      <div class="emergency-head">
+        <div>
+          <p class="eyebrow" id="emergency-kicker">Help · one tap</p>
+          <h2 id="emergency-title">Emergency numbers</h2>
+        </div>
+        <span class="emergency-sub" id="emergency-subtitle">Tap to call from any phone</span>
+      </div>
+      <div class="emergency-grid" id="emergency-grid"></div>
+      <p class="emergency-note" id="emergency-note"></p>
+    </section>
     <div id="show-categories" class="show-categories"></div>
+
+    <section class="custom-card card" aria-labelledby="custom-title">
+      <div class="custom-head">
+        <p class="eyebrow" id="custom-kicker">Anything else?</p>
+        <h2 id="custom-title">Custom big-text card</h2>
+        <p class="custom-sub" id="custom-sub"></p>
+      </div>
+      <textarea id="custom-text" class="custom-input" rows="2" lang="ko" autocomplete="off" spellcheck="false" aria-label="Custom big-text card text"></textarea>
+      <div class="custom-actions">
+        <button type="button" class="btn secondary" id="custom-show-btn" disabled>Show big text ▸</button>
+        <span class="hint custom-saved" id="custom-saved">Saved on this device</span>
+      </div>
+      <div class="custom-translate">
+        <p class="hint" id="custom-translate-hint"></p>
+        <div class="custom-translate-links">
+          <a class="btn ghost" id="custom-google" target="_blank" rel="noopener noreferrer">Open in Google Translate ↗</a>
+          <a class="btn ghost" id="custom-papago" target="_blank" rel="noopener noreferrer">Open in Papago ↗</a>
+        </div>
+      </div>
+    </section>
+
     <p class="show-footnote">Pronunciation is written the way it sounds (Revised Romanization, simplified). Korean is shown in big letters — hand the phone to the person or show the screen; tap <strong>Close</strong> when you're done.</p>
   </section>
 
