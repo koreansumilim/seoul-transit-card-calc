@@ -493,7 +493,7 @@
         '<span class="em-body"><span class="em-number">' + esc(it.number) + '</span>' +
         '<span class="em-label">' + esc(it.label) + '</span>' +
         '<span class="em-sub">' + esc(it.sub) + '</span></span>' +
-        '<span class="em-call" aria-hidden="true">📞</span></a>';
+        '<span class="em-call" aria-hidden="true">Call</span></a>';
     }).join('');
   }
 

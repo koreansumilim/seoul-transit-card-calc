@@ -387,7 +387,7 @@
       "id": "share.copy",
       "name": "Copy result link → URL 갱신 + 토스트",
       "ok": true,
-      "detail": "Link copied ✓ | http://127.0.0.1:42333/?d=5&r=4&f=1550&tm=0&fc=1"
+      "detail": "Link copied ✓ | http://127.0.0.1:40415/?d=5&r=4&f=1550&tm=0&fc=1"
     },
     {
       "id": "calc.clamp",
@@ -405,7 +405,7 @@
       "id": "show.emergency",
       "name": "긴급 전화 원터치 3종 (tel:1330 · tel:112 · tel:119) · Show This 상단 · ≥44px",
       "ok": true,
-      "detail": "[{'href': 'tel:1330', 'text': '☎️ 1330 Korea Travel Hotline 24h · English 📞', 'h': 73.0625}, {'href': 'tel:112', 'text': '🚓 112 Police Emergency crime 📞', 'h': 73.0625}, {'href': 'tel:119', 'text': '🚑 119 Fire / Ambulance Medical emergency 📞', 'h': 73.0625}] before=True"
+      "detail": "[{'href': 'tel:1330', 'text': '☎️ 1330 Korea Travel Hotline 24h · English Call', 'h': 73.0625}, {'href': 'tel:112', 'text': '🚓 112 Police Emergency crime Call', 'h': 73.0625}, {'href': 'tel:119', 'text': '🚑 119 Fire / Ambulance Medical emergency Call', 'h': 73.0625}] before=True"
     },
     {
       "id": "show.categories",
