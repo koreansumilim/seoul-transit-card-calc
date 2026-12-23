@@ -1,0 +1,20 @@
+{
+  "name": "SeoulTap — Seoul Transit Calculator & Korean Phrase Cards",
+  "short_name": "SeoulTap",
+  "description": "Compare T-money with the Seoul Climate Card short-term pass and show full-screen Korean phrase cards to a driver, pharmacist or shopkeeper.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F7FBFF",
+  "theme_color": "#EAF6FF",
+  "lang": "en",
+  "categories": ["travel", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }
+  ]
+}

@@ -1,0 +1,573 @@
+{
+  "date": "2026-12-24",
+  "site": "https://koreansumilim.github.io/seoul-transit-card-calc/",
+  "passed": 94,
+  "total": 94,
+  "failed": [],
+  "results": [
+    {
+      "id": "static.title",
+      "name": "title에 T-money·Climate Card 포함",
+      "ok": true,
+      "detail": "T-money vs Climate Card Pass Calculator (Seoul 2026) + Show This Korean Phrases | SeoulTap"
+    },
+    {
+      "id": "static.lang",
+      "name": "<html lang='en'>",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "static.gsc_meta",
+      "name": "GSC 소유확인 메타태그 존재",
+      "ok": true,
+      "detail": "mgAqCzNkf-Hafx-MFRhesnmiX5JUXHTx2pTtI01GIb0"
+    },
+    {
+      "id": "static.canonical",
+      "name": "canonical = 라이브 URL",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "static.og",
+      "name": "OG/Twitter 메타 완비",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "static.manifest_link",
+      "name": "manifest 링크 + apple-touch-icon",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "static.viewport",
+      "name": "viewport-fit=cover 모바일 메타",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "static.jsonld",
+      "name": "JSON-LD 파싱 성공 (FAQPage + WebApplication)",
+      "ok": true,
+      "detail": "blocks=2 faq=1 app=1"
+    },
+    {
+      "id": "static.faq_match",
+      "name": "FAQ 화면 8문항 == JSON-LD 8문항",
+      "ok": true,
+      "detail": "details=8 ld=8"
+    },
+    {
+      "id": "static.faq_open",
+      "name": "FAQ 접기/펼치기 동작",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "pwa.manifest",
+      "name": "manifest: name/standalone/192·512·maskable 아이콘",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "pwa.sw_file",
+      "name": "sw.js · robots.txt · sitemap.xml 존재",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "pwa.icons",
+      "name": "아이콘 4종 실제 크기 일치",
+      "ok": true,
+      "detail": "{'icon-192.png': (192, 192), 'icon-512.png': (512, 512), 'icon-maskable-512.png': (512, 512), 'apple-touch-icon.png': (180, 180)}"
+    },
+    {
+      "id": "static.footer_date",
+      "name": "확인 기준일 2026-12-24 표기",
+      "ok": true,
+      "detail": "Fares verified Dec 24, 2026"
+    },
+    {
+      "id": "guides.links",
+      "name": "Seoul Local Lab 1·2·3호 Ko-fi 실링크 3개",
+      "ok": true,
+      "detail": "['https://ko-fi.com/s/a59f1932cc', 'https://ko-fi.com/s/63d9e06591', 'https://ko-fi.com/s/ff4e318e78']"
+    },
+    {
+      "id": "static.no_coupang",
+      "name": "쿠팡·해외 제휴 링크 없음",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "static.sources",
+      "name": "공식 출처 6개 링크",
+      "ok": true,
+      "detail": "6"
+    },
+    {
+      "id": "static.sections",
+      "name": "팁 4종 · 포함 3 · 제외 6 · 면책 문구",
+      "ok": true,
+      "detail": "tips=4 in=3 ex=6"
+    },
+    {
+      "id": "calc.defaults",
+      "name": "기본값: 5일·4회·₩1,550·외국카드 ON·제외노선 OFF",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "calc.default.tmoney",
+      "name": "기본 T-money = ₩34,000",
+      "ok": true,
+      "detail": "₩34,000"
+    },
+    {
+      "id": "calc.default.climate",
+      "name": "기본 Climate = ₩18,666 (5일권 15,000 + 카드 3,000 + 수수료 666)",
+      "ok": true,
+      "detail": "₩18,666"
+    },
+    {
+      "id": "calc.default.savings",
+      "name": "기본 절약 = ₩15,334 · Climate Card wins",
+      "ok": true,
+      "detail": "₩15,334 / 🎉 Climate Card wins"
+    },
+    {
+      "id": "calc.default.usd",
+      "name": "기본 USD 참고 ≈ $11.45",
+      "ok": true,
+      "detail": "≈ $11.45"
+    },
+    {
+      "id": "calc.default.combo",
+      "name": "기본 최적 조합 = 5-day pass ×1",
+      "ok": true,
+      "detail": "5-day pass ×1"
+    },
+    {
+      "id": "calc.default.breakdown",
+      "name": "기본 내역: T-money 카드 3,000 · 외국카드 수수료 3.7%",
+      "ok": true,
+      "detail": "4 rides/day × 5 days × ₩1,550 ₩31,000 T-money card (₩3,000) ₩3,000 | Pass combo: 5-day pass ₩15,000 Physical Climate Card (reusable) ₩3,000 Foreign card fee (3.7%) ₩666"
+    },
+    {
+      "id": "calc.default.breakeven",
+      "name": "손익분기 안내 (2.5 rides/day, ₩3,000/day)",
+      "ok": true,
+      "detail": "📊 Break-even: the Climate Card pays off from about 2.5 covered rides a day (at ₩1,550/ride, including the ₩3,000 card and 3.7% fee). The pass works out to ₩3,000/day."
+    },
+    {
+      "id": "calc.fc_off",
+      "name": "외국카드 OFF → Climate ₩18,000 · 절약 ₩16,000 · 수수료 줄 없음",
+      "ok": true,
+      "detail": "₩18,000 ₩16,000"
+    },
+    {
+      "id": "calc.fc_off.usd",
+      "name": "USD 참고 ≈ $11.95",
+      "ok": true,
+      "detail": "≈ $11.95"
+    },
+    {
+      "id": "calc.has_tmoney",
+      "name": "T-money 카드 보유 → T-money ₩31,000 · 절약 ₩13,000",
+      "ok": true,
+      "detail": "₩31,000 ₩13,000"
+    },
+    {
+      "id": "calc.excluded_visible",
+      "name": "제외 노선 체크 시 입력란 표시",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "calc.excluded",
+      "name": "제외 노선 1회/일 ₩4,750 → T-money ₩57,750 · Climate ₩45,416(카드 2장) · 절약 ₩12,334",
+      "ok": true,
+      "detail": "₩57,750 / ₩45,416 / ₩12,334"
+    },
+    {
+      "id": "calc.excluded.note",
+      "name": "제외 노선 경고 문구 + 내역 표시",
+      "ok": true,
+      "detail": "⚠️ The Climate Card does not cover excluded lines (Airport Railroad from Incheon Airport, Sinbundang, GTX, stations outs"
+    },
+    {
+      "id": "calc.excluded.arex_t2",
+      "name": "AREX T2 ₩5,350 칩 → 제외 비용 26,750 반영",
+      "ok": true,
+      "detail": "₩60,750 / ₩48,416"
+    },
+    {
+      "id": "calc.excluded.tm_card",
+      "name": "제외 노선 이용 시 Climate 쪽에도 T-money 카드 ₩3,000 포함",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "calc.excluded.has_card",
+      "name": "T-money 카드 보유 시 제외 노선 카드비 중복 없음",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "calc.excluded_hidden",
+      "name": "제외 노선 해제 시 입력란 숨김",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "calc.days1",
+      "name": "1일 최적 조합 1-day pass ×1 · 합계 일치",
+      "ok": true,
+      "detail": "1-day pass ×1 | ₩8,296 vs ₩8,296"
+    },
+    {
+      "id": "calc.days2",
+      "name": "2일 최적 조합 2-day pass ×1 · 합계 일치",
+      "ok": true,
+      "detail": "2-day pass ×1 | ₩11,407 vs ₩11,407"
+    },
+    {
+      "id": "calc.days3",
+      "name": "3일 최적 조합 3-day pass ×1 · 합계 일치",
+      "ok": true,
+      "detail": "3-day pass ×1 | ₩13,481 vs ₩13,481"
+    },
+    {
+      "id": "calc.days4",
+      "name": "4일 최적 조합 5-day pass ×1 · 합계 일치",
+      "ok": true,
+      "detail": "5-day pass ×1 | ₩18,666 vs ₩18,666"
+    },
+    {
+      "id": "calc.days5",
+      "name": "5일 최적 조합 5-day pass ×1 · 합계 일치",
+      "ok": true,
+      "detail": "5-day pass ×1 | ₩18,666 vs ₩18,666"
+    },
+    {
+      "id": "calc.days6",
+      "name": "6일 최적 조합 7-day pass ×1 · 합계 일치",
+      "ok": true,
+      "detail": "7-day pass ×1 | ₩23,851 vs ₩23,851"
+    },
+    {
+      "id": "calc.days7",
+      "name": "7일 최적 조합 7-day pass ×1 · 합계 일치",
+      "ok": true,
+      "detail": "7-day pass ×1 | ₩23,851 vs ₩23,851"
+    },
+    {
+      "id": "calc.days8",
+      "name": "8일 조합 7-day pass ×1 1-day pass ×1 · ₩29,036",
+      "ok": true,
+      "detail": "7-day pass ×1 1-day pass ×1 | ₩29,036"
+    },
+    {
+      "id": "calc.days10",
+      "name": "10일 조합 7-day pass ×1 3-day pass ×1 · ₩34,221",
+      "ok": true,
+      "detail": "7-day pass ×1 3-day pass ×1 | ₩34,221"
+    },
+    {
+      "id": "calc.days14",
+      "name": "14일 조합 7-day pass ×2 · ₩44,591",
+      "ok": true,
+      "detail": "7-day pass ×2 | ₩44,591"
+    },
+    {
+      "id": "calc.days30",
+      "name": "30일 조합 7-day pass ×4 2-day pass ×1 · ₩94,367",
+      "ok": true,
+      "detail": "7-day pass ×4 2-day pass ×1 | ₩94,367"
+    },
+    {
+      "id": "calc.crosscheck",
+      "name": "JS ↔ Python 독립모델 12 시나리오 일치",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "calc.tmoney_wins",
+      "name": "1일 1회 → T-money wins (T-money ₩4,550 vs Climate ₩8,296)",
+      "ok": true,
+      "detail": "🎫 T-money wins / ₩4,550 / ₩8,296 / ₩3,746"
+    },
+    {
+      "id": "calc.tie",
+      "name": "4일 3회 ₩1,500 · 카드 보유 · 수수료 OFF → 동률 ₩18,000",
+      "ok": true,
+      "detail": "🤝 It's a tie ₩18,000 ₩18,000"
+    },
+    {
+      "id": "calc.reset",
+      "name": "Reset → 기본값 복원",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "calc.bus",
+      "name": "버스 ₩1,500 → T-money ₩33,000 · 절약 ₩14,334",
+      "ok": true,
+      "detail": "₩33,000 ₩14,334"
+    },
+    {
+      "id": "calc.rides6",
+      "name": "6회/일(버스 ₩1,500) → T-money ₩48,000",
+      "ok": true,
+      "detail": "₩48,000"
+    },
+    {
+      "id": "calc.stepper",
+      "name": "스테퍼 + → 6일",
+      "ok": true,
+      "detail": "6"
+    },
+    {
+      "id": "calc.preset_weekend",
+      "name": "K-pop weekend 프리셋 → 2일·6회·₩1,550 · ₩10,193 절약",
+      "ok": true,
+      "detail": "₩10,193 ₩21,600 ₩11,407"
+    },
+    {
+      "id": "share.url",
+      "name": "공유 URL에 d/r/f/ef/tm/fc 파라미터",
+      "ok": true,
+      "detail": "https://koreansumilim.github.io/seoul-transit-card-calc/?d=5&r=4&f=1550&tm=0&fc=1"
+    },
+    {
+      "id": "share.copy",
+      "name": "Copy result link → URL 갱신 + 토스트",
+      "ok": true,
+      "detail": "Link copied ✓ | http://127.0.0.1:59765/?d=5&r=4&f=1550&tm=0&fc=1"
+    },
+    {
+      "id": "calc.clamp",
+      "name": "일수 99 → 30으로 보정",
+      "ok": true,
+      "detail": "30"
+    },
+    {
+      "id": "tabs.show",
+      "name": "Show This 탭 전환: 계산 패널 숨김 · 문구 패널 표시",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "show.categories",
+      "name": "4개 카테고리: Food / Dining · Pharmacy / Urgent · Taxi / Directions · Shopping / Basics",
+      "ok": true,
+      "detail": "['Food / Dining', 'Pharmacy / Urgent', 'Taxi / Directions', 'Shopping / Basics']"
+    },
+    {
+      "id": "show.card_count",
+      "name": "문구 카드 17장 (4+5+4+4)",
+      "ok": true,
+      "detail": "17"
+    },
+    {
+      "id": "show.phrases_exact",
+      "name": "17장 한글·로마자·영어 문구 정확 일치",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "show.overlay_open",
+      "name": "카드 탭 → 전체 화면 오버레이 (뷰포트 전체 덮음)",
+      "ok": true,
+      "detail": "box={'x': 0, 'y': 0, 'width': 1280, 'height': 900} vp={'width': 1280, 'height': 900}"
+    },
+    {
+      "id": "show.overlay_content",
+      "name": "오버레이: 큰 한글 + 로마자 + 영어",
+      "ok": true,
+      "detail": "안 맵게 해주세요 | font=96px"
+    },
+    {
+      "id": "show.overlay_close_big",
+      "name": "닫기 버튼 큼 (≥48px 높이, 상단·하단 2개)",
+      "ok": true,
+      "detail": "{'x': 430, 'y': 828, 'width': 420, 'height': 58}"
+    },
+    {
+      "id": "show.overlay_close",
+      "name": "닫기 버튼 → 오버레이 닫힘 · 스크롤 복원",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "show.overlay_esc",
+      "name": "Esc 키 → 오버레이 닫힘",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "show.allergy_preview",
+      "name": "알레르기 복수 선택(견과류+해산물) → 조합 문구",
+      "ok": true,
+      "detail": "견과류, 해산물 빼주세요 | No nuts or seafood, please. I have a food allergy."
+    },
+    {
+      "id": "show.allergy_overlay",
+      "name": "알레르기 조합 전체 화면 카드 표시 (한글·로마자·영어·부제)",
+      "ok": true,
+      "detail": "견과류, 해산물 빼주세요 | Gyeongwaryu, Haesanmul ppaejuseyo | No nuts or seafood, please. I have a food allergy."
+    },
+    {
+      "id": "show.allergy_three",
+      "name": "3개 선택 → 견과류, 해산물, 땅콩 빼주세요 / Oxford comma",
+      "ok": true,
+      "detail": "견과류, 해산물, 땅콩 빼주세요 | No nuts, seafood, or peanuts, please. I have a food allergy."
+    },
+    {
+      "id": "show.allergy_empty",
+      "name": "선택 0개 → 표시 버튼 비활성",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "show.dest_save",
+      "name": "택시 목적지 한글 주소 입력 → localStorage 저장 표시",
+      "ok": true,
+      "detail": "✓ Saved on this device | 서울시 중구 명동길 14"
+    },
+    {
+      "id": "show.dest_overlay",
+      "name": "목적지 카드 → 여기로 가 주세요 + 입력 주소 표시",
+      "ok": true,
+      "detail": "여기로 가 주세요 | 서울시 중구 명동길 14"
+    },
+    {
+      "id": "show.dest_persist",
+      "name": "새로고침 후 목적지 유지",
+      "ok": true,
+      "detail": "서울시 중구 명동길 14"
+    },
+    {
+      "id": "show.allergy_persist",
+      "name": "새로고침 후 알레르기 선택 유지 (유제품)",
+      "ok": true,
+      "detail": "유제품 빼주세요"
+    },
+    {
+      "id": "show.dest_empty",
+      "name": "주소 비움 → 오버레이에 주소 숨김 + 안내 문구",
+      "ok": true,
+      "detail": "Add your Korean address above to show it to the driver."
+    },
+    {
+      "id": "tabs.keyboard",
+      "name": "탭 키보드 ArrowLeft → Calculator로 이동",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "tabs.keyboard2",
+      "name": "탭 키보드 ArrowRight → Show This로 이동",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "console.main",
+      "name": "메인 세션: 콘솔 에러 0 · 페이지 에러 0 · 외부 요청 0 · 실패 요청 0",
+      "ok": true,
+      "detail": "console=[] page=[] ext=[] failed=[]"
+    },
+    {
+      "id": "resp.desktop",
+      "name": "데스크톱 1280: 콘솔 에러 0 · 가로 스크롤 0 · 외부 요청 0",
+      "ok": true,
+      "detail": "err=[] sw={'sw': 1280, 'iw': 1280} ext=[] failed=[]"
+    },
+    {
+      "id": "resp.desktop.wide",
+      "name": "데스크톱 넘침 요소 0",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "resp.mobile",
+      "name": "모바일 390: 콘솔 에러 0 · 가로 스크롤 0",
+      "ok": true,
+      "detail": "err=[] sw={'sw': 390, 'iw': 390} ext=[]"
+    },
+    {
+      "id": "resp.mobile.result",
+      "name": "모바일에서도 결과 카드 표시 (₩15,334)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "resp.mobile.show",
+      "name": "모바일 Show This: 가로 스크롤 0 · 카테고리 4개",
+      "ok": true,
+      "detail": "{'sw': 390, 'iw': 390}"
+    },
+    {
+      "id": "resp.mobile.overlay",
+      "name": "모바일 390 알레르기 오버레이: 가로 넘침 0 · 글자 크기 여유",
+      "ok": true,
+      "detail": "{'sw': 390, 'iw': 390, 'ko': 342}"
+    },
+    {
+      "id": "resp.320",
+      "name": "모바일 320: 가로 스크롤 0 · 에러 0",
+      "ok": true,
+      "detail": "{'sw': 322, 'iw': 322} []"
+    },
+    {
+      "id": "resp.320.show",
+      "name": "모바일 320 Show This: 가로 스크롤 0",
+      "ok": true,
+      "detail": "{'sw': 322, 'iw': 322}"
+    },
+    {
+      "id": "storage.persist",
+      "name": "새로고침 후 계산 입력값 유지 (3일·6회 → ₩10,000 조합)",
+      "ok": true,
+      "detail": "3 6 3-day pass ×1"
+    },
+    {
+      "id": "storage.query",
+      "name": "URL 쿼리(7일·6회·₩1,500·제외 2회·카드 보유·수수료 OFF) 적용",
+      "ok": true,
+      "detail": "₩129,500 vs ₩129,500 | ₩89,500 vs ₩89,500"
+    },
+    {
+      "id": "pwa.sw_register",
+      "name": "서비스 워커 등록·활성화",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "pwa.controlled",
+      "name": "재방문 시 서비스 워커가 페이지 제어",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "pwa.manifest_fetch",
+      "name": "manifest.webmanifest HTTP 200 파싱",
+      "ok": true,
+      "detail": "{'name': 'SeoulTap — Seoul Transit Calculator & Korean Phrase Cards', 'display': 'standalone', 'icons': 4}"
+    },
+    {
+      "id": "pwa.offline",
+      "name": "오프라인 재접속: 앱 로드 + 계산 동작",
+      "ok": true,
+      "detail": "True"
+    },
+    {
+      "id": "pwa.offline.showthis",
+      "name": "오프라인에서도 Show This 카드 동작",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}
