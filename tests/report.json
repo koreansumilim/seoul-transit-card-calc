@@ -1,8 +1,8 @@
 {
   "date": "2026-12-24",
   "site": "https://koreansumilim.github.io/seoul-transit-card-calc/",
-  "passed": 115,
-  "total": 115,
+  "passed": 116,
+  "total": 116,
   "failed": [],
   "results": [
     {
@@ -91,9 +91,15 @@
     },
     {
       "id": "guides.links",
-      "name": "Seoul Local Lab 1·2·3호 Ko-fi 실링크 3개",
+      "name": "Seoul Local Lab 1·2·3·4호 Ko-fi 실링크 4개",
       "ok": true,
-      "detail": "['https://ko-fi.com/s/a59f1932cc', 'https://ko-fi.com/s/63d9e06591', 'https://ko-fi.com/s/ff4e318e78']"
+      "detail": "['https://ko-fi.com/s/a59f1932cc', 'https://ko-fi.com/s/63d9e06591', 'https://ko-fi.com/s/ff4e318e78', 'https://ko-fi.com/s/359d8b9151']"
+    },
+    {
+      "id": "guides.no04",
+      "name": "No. 04 Korean Postpartum Care at Home 카드 — $5.90 · 신규 Ko-fi 링크",
+      "ok": true,
+      "detail": "[{'no': 'No. 01', 'title': 'K-Pop & K-Drama Seoul Holy Grounds Guide', 'price': '$7.90', 'href': 'https://ko-fi.com/s/a59f1932cc'}, {'no': 'No. 02', 'title': 'Seoul Travel & Shopping Guide', 'price': '$9.90', 'href': 'https://ko-fi.com/s/63d9e06591'}, {'no': 'No. 03', 'title': 'Seoul with Baby & Toddler Travel Guide', 'price': '$5.90', 'href': 'https://ko-fi.com/s/ff4e318e78'}, {'no': 'No. 04', 't"
     },
     {
       "id": "guides.kofi",
@@ -387,7 +393,7 @@
       "id": "share.copy",
       "name": "Copy result link → URL 갱신 + 토스트",
       "ok": true,
-      "detail": "Link copied ✓ | http://127.0.0.1:40415/?d=5&r=4&f=1550&tm=0&fc=1"
+      "detail": "Link copied ✓ | http://127.0.0.1:59277/?d=5&r=4&f=1550&tm=0&fc=1"
     },
     {
       "id": "calc.clamp",

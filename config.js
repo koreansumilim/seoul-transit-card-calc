@@ -309,9 +309,9 @@ window.SEOULTAP_CONFIG = {
      Seoul Local Lab guide PDFs (real live Ko-fi Shop links, verified 200)
      ------------------------------------------------------------------------ */
   guides: {
-    kicker: 'Seoul Local Lab · Travel guides',
+    kicker: 'Seoul Local Lab · Guides',
     title: 'Planning the rest of your Seoul trip?',
-    subtitle: 'Hand-made English PDF guides by Seoul Local Lab — K-pop spots, shopping routes, and travelling with a baby or toddler.',
+    subtitle: 'Hand-made English PDF guides by Seoul Local Lab — K-pop spots, shopping routes, travelling with a baby or toddler, and Korean postpartum care at home.',
     items: [
       {
         no: 'No. 01',
@@ -336,6 +336,14 @@ window.SEOULTAP_CONFIG = {
         price: '$5.90',
         url: 'https://ko-fi.com/s/ff4e318e78',
         cta: 'View Guide No. 03'
+      },
+      {
+        no: 'No. 04',
+        title: 'Korean Postpartum Care at Home',
+        desc: '16-page A4 PDF · 21-day sanhujori meal plan · 5 mild recipes · grocery swaps',
+        price: '$5.90',
+        url: 'https://ko-fi.com/s/359d8b9151',
+        cta: 'View Guide No. 04'
       }
     ]
   },

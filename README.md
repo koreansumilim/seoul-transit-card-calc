@@ -12,9 +12,9 @@
 | `styles.css` | 파스텔 스카이/코랄/민트/버터 여행 앱 UI (라운드 카드·필 탭·풀스크린 오버레이, 외부 폰트 0) |
 | `config.js` | **단일 데이터 소스** — 요금·단기권 가격·제외 노선·커버리지·구매/충전 팁·확인 기준일(2026-12-24)·환율 3종(USD 1,337.6 · EUR 1,431.37 · JPY 8.2762, 2026-12-23 한국수출입은행 매매기준율)·긴급전화(1330/112/119)·Ko-fi URL·Show This 문구/알레르기/목적지 3슬롯/커스텀 카드·Seoul Local Lab 가이드 링크·출처·FAQ |
 | `app.js` | 계산 로직(최적 일권 조합 DP) · USD/EUR/JPY 전환 · 렌더링 · URL 공유 · localStorage · 탭 · Show This 오버레이(Fullscreen API) · 목적지 3슬롯 · 커스텀 큰 글씨 · 서비스워커 등록 |
-| `manifest.webmanifest` · `sw.js` · `icons/` | PWA 홈화면 추가 · 오프라인 캐시(홈 네비게이션 포함, `seoultap-v2`) · 192/512/maskable/apple-touch 아이콘 |
+| `manifest.webmanifest` · `sw.js` · `icons/` | PWA 홈화면 추가 · 오프라인 캐시(홈 네비게이션 포함, `seoultap-v3`) · 192/512/maskable/apple-touch 아이콘 |
 | `previews/` | `og.png`(1200×630) · `landing.png` · `result.png` · `showthis_*.png` · `mobile_*.png` |
-| `tests/verify.py` → `tests/report.json` | 로컬 Playwright 전수 검증 (115개 체크) |
+| `tests/verify.py` → `tests/report.json` | 로컬 Playwright 전수 검증 (116개 체크) |
 
 ## 기능
 
@@ -40,6 +40,7 @@
 - No. 01 K-Pop & K-Drama Seoul Holy Grounds Guide `$7.90` — https://ko-fi.com/s/a59f1932cc
 - No. 02 Seoul Travel & Shopping Guide `$9.90` — https://ko-fi.com/s/63d9e06591
 - No. 03 Seoul with Baby & Toddler Travel Guide `$5.90` — https://ko-fi.com/s/ff4e318e78
+- No. 04 Korean Postpartum Care at Home `$5.90` — https://ko-fi.com/s/359d8b9151
 - 가이드 카드 아래 조용한 후원 한 줄: `Saved money on your Seoul trip?` [Buy us a coffee ☕] → https://ko-fi.com/seoullocallab (`target="_blank" rel="noopener noreferrer"`, HTTP 200 확인)
 
 ## 공식 기준 (확인 2026-12-24)
@@ -62,7 +63,7 @@
 
 ## 검증
 
-- 로컬 Playwright `python3 tests/verify.py` → **115/115 통과** (`tests/report.json`)
+- 로컬 Playwright `python3 tests/verify.py` → **116/116 통과** (`tests/report.json`)
   - 계산 결과(기본 ₩34,000 vs ₩18,666 → 절약 ₩15,334 · ≈ $11.46) · 1/2/3/4/5/6/7/8/10/14/30일 최적 조합 · 제외 노선·해외카드·카드 보유·동률·T-money 우세 케이스 · JS↔Python 독립모델 12시나리오 일치 · URL 쿼리·localStorage
   - **신규**: USD/EUR/JPY 칩 3종 전환·환율 문구·통화 선택 유지 · 긴급전화 3종(`tel:`)·상단 배치·≥44px · 목적지 3슬롯 저장/수정/Clear/전체 화면/구버전 호환 · Custom big-text 오버레이·Google/Papago 인코딩 링크·영문 링크 갱신·새로고침 유지 · Ko-fi 한 줄 링크(`noopener noreferrer`) · config 단일 소스 검증
   - Show This 17문구 정확 일치 · 전체 화면 오버레이 크기/글자 크기 · 알레르기 복수 선택 조합(2·3개) · Esc·닫기

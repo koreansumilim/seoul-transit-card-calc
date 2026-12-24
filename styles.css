@@ -404,7 +404,7 @@ section[aria-labelledby] {
 
 /* guides */
 .guides-sub { margin: -6px 0 14px; color: var(--ink-soft); font-size: 0.92rem; max-width: 720px; }
-.guides-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.guides-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
 .guide-card {
   display: flex; flex-direction: column; gap: 6px;
   background: linear-gradient(160deg, #FFFFFF 0%, #FFF8F1 100%);

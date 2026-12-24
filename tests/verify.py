@@ -27,6 +27,7 @@ GUIDES = [
     "https://ko-fi.com/s/a59f1932cc",
     "https://ko-fi.com/s/63d9e06591",
     "https://ko-fi.com/s/ff4e318e78",
+    "https://ko-fi.com/s/359d8b9151",
 ]
 KOFI_URL = "https://ko-fi.com/seoullocallab"
 RATES = {"USD": ("$", 1337.6, 2), "EUR": ("€", 1431.37, 2), "JPY": ("¥", 8.2762, 0)}
@@ -194,7 +195,10 @@ def run_static_checks(page, console_issues):
 
     # guides
     guide_links = page.eval_on_selector_all("#guides-grid a.guide-cta", "els => els.map(a => ({href: a.getAttribute('href'), rel: a.getAttribute('rel'), target: a.getAttribute('target')}))")
-    check("guides.links", "Seoul Local Lab 1·2·3호 Ko-fi 실링크 3개", [g["href"] for g in guide_links] == GUIDES and all(g["target"] == "_blank" and "noopener" in (g["rel"] or "") for g in guide_links), str([g["href"] for g in guide_links]))
+    check("guides.links", "Seoul Local Lab 1·2·3·4호 Ko-fi 실링크 4개", [g["href"] for g in guide_links] == GUIDES and all(g["target"] == "_blank" and "noopener" in (g["rel"] or "") for g in guide_links), str([g["href"] for g in guide_links]))
+    guide_cards = page.eval_on_selector_all("#guides-grid .guide-card", "els => els.map(e => ({no: e.querySelector('.guide-no').textContent.trim(), title: e.querySelector('h3').textContent.trim(), price: e.querySelector('.guide-price').textContent.trim(), href: e.querySelector('a.guide-cta').getAttribute('href')}))")
+    check("guides.no04", "No. 04 Korean Postpartum Care at Home 카드 — $5.90 · 신규 Ko-fi 링크",
+          len(guide_cards) == 4 and any(g["no"] == "No. 04" and g["title"] == "Korean Postpartum Care at Home" and g["price"] == "$5.90" and g["href"] == "https://ko-fi.com/s/359d8b9151" for g in guide_cards), str(guide_cards))
     kofi = page.eval_on_selector("#kofi-line a.kofi-btn", "a => ({href: a.getAttribute('href'), target: a.getAttribute('target'), rel: a.getAttribute('rel'), text: a.textContent.trim()})")
     kofi_after = page.evaluate("(() => { const g = document.querySelector('#guides-grid'); const k = document.querySelector('#kofi-line'); return !!(g && k && (g.compareDocumentPosition(k) & Node.DOCUMENT_POSITION_FOLLOWING)); })()")
     check("guides.kofi", "Ko-fi 커피 한 줄: guides 카드 아래 · seoullocallab · noopener noreferrer · _blank",
