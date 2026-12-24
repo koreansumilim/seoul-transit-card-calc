@@ -12,9 +12,11 @@
 | `styles.css` | 파스텔 스카이/코랄/민트/버터 여행 앱 UI (라운드 카드·필 탭·풀스크린 오버레이, 외부 폰트 0) |
 | `config.js` | **단일 데이터 소스** — 요금·단기권 가격·제외 노선·커버리지·구매/충전 팁·확인 기준일(2026-12-24)·환율 3종(USD 1,337.6 · EUR 1,431.37 · JPY 8.2762, 2026-12-23 한국수출입은행 매매기준율)·긴급전화(1330/112/119)·Ko-fi URL·Show This 문구/알레르기/목적지 3슬롯/커스텀 카드·Seoul Local Lab 가이드 링크·출처·FAQ |
 | `app.js` | 계산 로직(최적 일권 조합 DP) · USD/EUR/JPY 전환 · 렌더링 · URL 공유 · localStorage · 탭 · Show This 오버레이(Fullscreen API) · 목적지 3슬롯 · 커스텀 큰 글씨 · 서비스워커 등록 |
-| `manifest.webmanifest` · `sw.js` · `icons/` | PWA 홈화면 추가 · 오프라인 캐시(홈 네비게이션 포함, `seoultap-v3`) · 192/512/maskable/apple-touch 아이콘 |
+| `manifest.webmanifest` · `sw.js` · `icons/` | PWA 홈화면 추가 · 오프라인 캐시(홈 네비게이션 포함, `seoultap-v4` · `./a2hs.js` 포함) · 192/512/maskable/apple-touch 아이콘 |
+| `a2hs.js` | 「Add to Home Screen」 버튼 공통 모듈(무의존성·외부 요청 0, `projects/shared/a2hs.js`와 바이트 동일) — 푸터 최상단에 작은 버튼 1개 |
 | `previews/` | `og.png`(1200×630) · `landing.png` · `result.png` · `showthis_*.png` · `mobile_*.png` |
 | `tests/verify.py` → `tests/report.json` | 로컬 Playwright 전수 검증 (116개 체크) |
+| `tests/verify_a2hs.py` → `tests/report_a2hs.json` | 「Add to Home Screen」 버튼 로컬 검증 (46개 체크) |
 
 ## 기능
 
@@ -43,6 +45,15 @@
 - No. 04 Korean Postpartum Care at Home `$5.90` — https://ko-fi.com/s/359d8b9151
 - 가이드 카드 아래 조용한 후원 한 줄: `Saved money on your Seoul trip?` [Buy us a coffee ☕] → https://ko-fi.com/seoullocallab (`target="_blank" rel="noopener noreferrer"`, HTTP 200 확인)
 
+## 홈 화면에 추가 버튼 (`a2hs.js`)
+
+푸터 최상단(`<footer class="site-footer">` 맨 위)에 **작은 `Add to Home Screen` 버튼 1개**가 보입니다(버튼 아래 상시 설명글 없음). `projects/shared/a2hs.js`를 그대로 복사한 공통 모듈(영문은 `<html lang="en">` 자동 판별)입니다.
+
+- 이미 홈 화면 앱(`display-mode: standalone` / `navigator.standalone === true`)이거나 설치 직후에는 **자동 숨김**.
+- Android·PC Chrome/Edge: `beforeinstallprompt`를 잡아 두고 버튼 탭 시 설치 프롬프트(`prompt()`).
+- iPhone·iPad: 버튼 탭 시에만 2줄 시트 — `Tap Share (□↑), then choose / 'Add to Home Screen'.` (닫기 버튼·바깥 클릭·ESC 닫기).
+- 그 외 브라우저: `Open the browser menu, then choose / 'Add to Home Screen'.` 안내 시트.
+
 ## 공식 기준 (확인 2026-12-24)
 
 | 항목 | 값 | 출처 |
@@ -68,3 +79,5 @@
   - **신규**: USD/EUR/JPY 칩 3종 전환·환율 문구·통화 선택 유지 · 긴급전화 3종(`tel:`)·상단 배치·≥44px · 목적지 3슬롯 저장/수정/Clear/전체 화면/구버전 호환 · Custom big-text 오버레이·Google/Papago 인코딩 링크·영문 링크 갱신·새로고침 유지 · Ko-fi 한 줄 링크(`noopener noreferrer`) · config 단일 소스 검증
   - Show This 17문구 정확 일치 · 전체 화면 오버레이 크기/글자 크기 · 알레르기 복수 선택 조합(2·3개) · Esc·닫기
   - 1280/390/320 가로 스크롤 0 · 콘솔 에러 0 · 외부 요청 0 · 서비스워커 등록/제어/오프라인 재접속 동작(긴급번호·목적지 슬롯 포함)
+- 로컬 「Add to Home Screen」 버튼 검증 `python3 tests/verify_a2hs.py` → **46/46 통과** (`tests/report_a2hs.json`)
+  - 버튼 1개·상시 설명글 없음·390px 가로 스크롤 0·iPhone 2줄 시트 열림/닫기 3종·포커스 복귀·standalone 숨김 2종·beforeinstallprompt `prompt()`·accepted 후 숨김·fallback 시트·콘솔 에러 0·외부 요청 0

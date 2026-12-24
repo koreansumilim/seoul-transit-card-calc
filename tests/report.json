@@ -393,7 +393,7 @@
       "id": "share.copy",
       "name": "Copy result link → URL 갱신 + 토스트",
       "ok": true,
-      "detail": "Link copied ✓ | http://127.0.0.1:59277/?d=5&r=4&f=1550&tm=0&fc=1"
+      "detail": "Link copied ✓ | http://127.0.0.1:50071/?d=5&r=4&f=1550&tm=0&fc=1"
     },
     {
       "id": "calc.clamp",

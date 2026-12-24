@@ -608,6 +608,24 @@ section[aria-labelledby] {
 .footer-sources li { font-size: 0.76rem; color: var(--ink-soft); }
 .footer-bottom { display: flex; flex-direction: column; gap: 4px; padding: 12px 0 22px; border-top: 1px solid var(--line); font-size: 0.7rem; color: var(--ink-faint); }
 
+/* ---------- Add to Home Screen (a2hs.js) ---------- */
+.site-footer > .a2hs-slot { padding: 18px 0 2px; }
+[data-a2hs] {
+  --a2hs-bg: var(--card);
+  --a2hs-ink: var(--sky-deep);
+  --a2hs-line: var(--sky);
+  --a2hs-line-strong: var(--sky-deep);
+  --a2hs-focus: var(--coral);
+  --a2hs-shadow: 0 8px 18px -14px rgba(47, 127, 200, 0.45);
+}
+.a2hs-overlay {
+  --a2hs-sheet-bg: var(--bg);
+  --a2hs-sheet-ink: var(--ink);
+  --a2hs-cta-bg: var(--sky-deep);
+  --a2hs-cta-ink: #FFFFFF;
+  --a2hs-focus: var(--coral);
+}
+
 /* ---------- full-screen overlay ---------- */
 .show-overlay {
   position: fixed; inset: 0; z-index: 1000;
